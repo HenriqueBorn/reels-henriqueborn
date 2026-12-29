@@ -18,6 +18,8 @@ const PUBLICOS: Record<string, string> = {
   "/contrattu.svg": "contrattu.svg",
   "/doxx.png": "doxx.png",
   "/fonte.woff2": "fonte.woff2",
+  "/assinatura.woff2": "assinatura.woff2",
+  "/previa": "previa.html",
 };
 
 let envios = new Map<string, number>();
