@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Henrique Born | Empresário e advogado</title>
-<meta name="description" content="Envie sua dúvida para Henrique Born, empresário e advogado.">
+<title>Henrique Born</title>
+<meta name="description" content="Envie sua dúvida para Henrique Born.">
 <meta name="theme-color" content="#15233f">
 <link rel="icon" href="/icone.png">
 <link rel="preload" href="/fonte.woff2" as="font" type="font/woff2" crossorigin>
@@ -17,8 +17,7 @@ body{margin:0;background:#fff;color:var(--tinta);font:1rem/1.5 Hanken,system-ui,
 .perfil{background:var(--marinho);color:#fff;display:grid;grid-template-columns:1fr 42%;overflow:hidden}
 .perfil div{padding:1.5rem 1rem 1.5rem 1.5rem;align-self:end}
 .perfil img{display:block;width:100%;height:12.5rem;object-fit:cover;object-position:62% 8%}
-.nome{margin:0;font-size:1.625rem;line-height:1.1;font-weight:650;letter-spacing:-.02em}
-.perfil p+p{margin:.5rem 0 0;font-size:1.0625rem;line-height:1.4;color:#cbd3e2}
+.nome{margin:0;font-size:2.25rem;line-height:1.05;font-weight:650;letter-spacing:-.02em}
 main{padding:1.75rem 1.5rem 2.5rem}
 .miolo{max-width:33rem;margin:0 auto}
 h1{margin:0;font-size:clamp(2rem,8.6vw,3rem);line-height:1.08;font-weight:650;letter-spacing:-.03em;text-wrap:balance}
@@ -39,6 +38,7 @@ button:hover{background:#263b66}
 button:disabled{opacity:.7;cursor:default}
 .opcoes{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
 .opcoes button{min-height:4.5rem;padding:.75rem .9375rem;text-align:left;line-height:1.25;font-size:1rem;background:#fff;color:var(--tinta);border-color:var(--borda)}
+.opcoes button:last-child{grid-column:1/-1;min-height:3.5rem}
 .opcoes button:hover{background:#f0f2f6;border-color:var(--tinta)}
 #assuntos .intro{margin-bottom:1rem}
 .escolhido{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem .5rem .75rem .9375rem;border-radius:.5rem;background:#eef1f6}
@@ -67,7 +67,6 @@ a:focus-visible,button:focus-visible{outline:3px solid #5d86d6;outline-offset:3p
   .perfil img{grid-row:1;height:100%;object-position:60% 15%}
   .perfil div{padding:2rem 2.5rem 2.25rem}
   .nome{font-size:2.125rem}
-  .perfil p+p{font-size:1.1875rem}
   main{padding:3.5rem 3rem;align-self:center}
 }
 </style>
@@ -76,7 +75,6 @@ a:focus-visible,button:focus-visible{outline:3px solid #5d86d6;outline-offset:3p
 <header class="perfil">
   <div>
     <p class="nome">Henrique Born</p>
-    <p>Empresário e advogado</p>
   </div>
   <img src="/henrique.jpg" alt="Henrique Born, de terno azul, sentado em uma poltrona de couro" width="560" height="799">
 </header>
@@ -98,7 +96,6 @@ a:focus-visible,button:focus-visible{outline:3px solid #5d86d6;outline-offset:3p
         <button type="button">Vender mais online</button>
         <button type="button">Produzir conteúdo</button>
         <button type="button">Criar ou revisar contratos</button>
-        <button type="button">Automatizar documentos jurídicos</button>
         <button type="button">Outro assunto</button>
       </div>
     </div>
