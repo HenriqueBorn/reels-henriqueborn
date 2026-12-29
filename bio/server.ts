@@ -9,7 +9,7 @@ const POR_MINUTO = 5;
 
 await mkdir(DIR, { recursive: true });
 
-type Mensagem = { em: string; nome: string; whatsapp: string; instagram: string; texto: string };
+type Mensagem = { em: string; assunto?: string; nome: string; whatsapp: string; instagram: string; texto: string };
 
 const PUBLICOS: Record<string, string> = {
   "/": "index.html",
@@ -58,6 +58,7 @@ async function avisar(m: Mensagem) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: [
           `Mensagem de ${m.nome}`,
+          m.assunto && `Precisa de ajuda em: ${m.assunto}`,
           `https://wa.me/${m.whatsapp}`,
           m.instagram && `https://instagram.com/${m.instagram}`,
           `\n${m.texto}`,
@@ -77,6 +78,7 @@ async function receber(req: Request, ip: string) {
   if (n > POR_MINUTO) return new Response(null, { status: 429 });
 
   const corpo = await req.json().catch(() => null);
+  const assunto = campo(corpo?.assunto).slice(0, 80);
   const nome = campo(corpo?.nome);
   const whatsapp = normalizarWhatsapp(campo(corpo?.whatsapp));
   const instagram = normalizarInstagram(campo(corpo?.instagram));
@@ -84,7 +86,7 @@ async function receber(req: Request, ip: string) {
   if (!nome || nome.length > 100 || !whatsapp || instagram === null || !texto || texto.length > LIMITE)
     return new Response(null, { status: 400 });
 
-  const m: Mensagem = { em: new Date().toISOString(), nome, whatsapp, instagram, texto };
+  const m: Mensagem = { em: new Date().toISOString(), assunto, nome, whatsapp, instagram, texto };
   await appendFile(ARQUIVO, JSON.stringify(m) + "\n");
   void avisar(m);
   return new Response(null, { status: 204 });
@@ -98,7 +100,7 @@ async function caixa() {
     dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo",
   });
   const itens = msgs
-    .map((m) => `<li><h2>${esc(m.nome)}</h2><time>${data.format(new Date(m.em))}</time><p>${esc(m.texto)}</p>
+    .map((m) => `<li><h2>${esc(m.nome)}</h2><time>${data.format(new Date(m.em))}</time>${m.assunto ? `<p><strong>${esc(m.assunto)}</strong></p>` : ""}<p>${esc(m.texto)}</p>
 <a href="https://wa.me/${m.whatsapp}">Responder no WhatsApp</a>${m.instagram ? `<a href="https://instagram.com/${m.instagram}">@${m.instagram}</a>` : ""}</li>`)
     .join("");
   return new Response(

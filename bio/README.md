@@ -1,6 +1,6 @@
 # Página da bio
 
-Formulário (nome, WhatsApp, Instagram opcional e dúvida) e os links das empresas. `index.html` é a página; `server.ts` recebe as mensagens.
+Escolha do assunto, formulário (nome, WhatsApp, Instagram opcional e dúvida) e os links das empresas. `index.html` é a página; `server.ts` recebe as mensagens.
 
 - `/` página pública
 - `/caixa` mensagens recebidas (usuário: qualquer um, senha: `SENHA`)
