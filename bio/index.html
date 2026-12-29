@@ -19,7 +19,7 @@ body{margin:0;background:#fff;color:var(--tinta);font:1rem/1.5 Hanken,system-ui,
 .perfil img{display:block;width:100%;height:12.5rem;object-fit:cover;object-position:62% 8%}
 .nome{margin:0;font-size:1.625rem;line-height:1.1;font-weight:650;letter-spacing:-.02em}
 .perfil p+p{margin:.5rem 0 0;font-size:1.0625rem;line-height:1.4;color:#cbd3e2}
-main{padding:2rem 1.5rem 2.5rem}
+main{padding:1.75rem 1.5rem 2.5rem}
 .miolo{max-width:33rem;margin:0 auto}
 h1{margin:0;font-size:clamp(2rem,8.6vw,3rem);line-height:1.08;font-weight:650;letter-spacing:-.03em;text-wrap:balance}
 h1:focus{outline:none}
@@ -39,9 +39,10 @@ button:hover{background:#263b66}
 button:disabled{opacity:.7;cursor:default}
 .outra{margin-top:1.75rem;background:none;color:var(--tinta)}
 .outra:hover{background:#f0f2f6}
-.empresas{margin-top:3rem}
+.empresas{margin-bottom:2.75rem}
+#pedido,#enviada{scroll-margin-top:1.5rem}
 h2{margin:0 0 .25rem;font-size:1.125rem;font-weight:650}
-.empresas a{display:flex;align-items:center;gap:1.25rem;padding:1.125rem 0;border-bottom:1px solid var(--linha);color:inherit;text-decoration:none}
+.empresas a{display:flex;align-items:center;gap:1.25rem;padding:.875rem 0;border-bottom:1px solid var(--linha);color:inherit;text-decoration:none}
 .empresas img{flex:none;width:7.25rem;height:2rem;object-fit:contain;object-position:left}
 .empresas span{flex:1;color:var(--apoio);font-size:.9375rem;line-height:1.4}
 .enlote{flex:none;width:7.25rem;display:flex;align-items:center;gap:.5rem;font-weight:700;font-size:1.0625rem;letter-spacing:.06em}
@@ -72,6 +73,13 @@ a:focus-visible,button:focus-visible{outline:3px solid #5d86d6;outline-offset:3p
 </header>
 <main>
 <div class="miolo">
+  <nav class="empresas" aria-labelledby="t-empresas">
+    <h2 id="t-empresas">Minhas empresas</h2>
+    <a href="https://contrattu.com.br/"><img src="/contrattu.svg" alt="Contrattu"><span>Crie contratos e envie para assinatura digital</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8"/></svg></a>
+    <a href="https://doxx.com.br/"><img src="/doxx.png" alt="DOXX"><span>Crie e automatize documentos jurídicos</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8"/></svg></a>
+    <a href="https://www.enlote.com.br/"><b class="enlote"><svg viewBox="0 0 23 22" fill="#ff6a00" aria-hidden="true"><path d="M0 0h5v22H0zM9 0h5v22H9zM18 0h5v22h-5z"/></svg>ENLOTE</b><span>Receba lotes de posts prontos, revise e agende</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8"/></svg></a>
+  </nav>
+
   <section id="pedido">
     <h1>No que posso te ajudar?</h1>
     <form id="form" novalidate>
@@ -108,13 +116,6 @@ a:focus-visible,button:focus-visible{outline:3px solid #5d86d6;outline-offset:3p
     <p class="intro" id="retorno" style="margin-bottom:0"></p>
     <button class="outra" id="outra" type="button">Enviar outra mensagem</button>
   </section>
-
-  <nav class="empresas" aria-labelledby="t-empresas">
-    <h2 id="t-empresas">Minhas empresas</h2>
-    <a href="https://contrattu.com.br/"><img src="/contrattu.svg" alt="Contrattu"><span>Crie contratos e envie para assinatura digital</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8"/></svg></a>
-    <a href="https://doxx.com.br/"><img src="/doxx.png" alt="DOXX"><span>Crie e automatize documentos jurídicos</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8"/></svg></a>
-    <a href="https://www.enlote.com.br/"><b class="enlote"><svg viewBox="0 0 23 22" fill="#ff6a00" aria-hidden="true"><path d="M0 0h5v22H0zM9 0h5v22H9zM18 0h5v22h-5z"/></svg>ENLOTE</b><span>Receba lotes de posts prontos, revise e agende</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8"/></svg></a>
-  </nav>
 </div>
 </main>
 <script>
@@ -171,7 +172,7 @@ $("form").addEventListener("submit", async (e) => {
   $("texto").value = "";
   $("pedido").hidden = true;
   $("enviada").hidden = false;
-  scrollTo(0, 0);
+  $("enviada").scrollIntoView();
   $("ok").focus({ preventScroll: true });
 });
 $("outra").addEventListener("click", () => {
