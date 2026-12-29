@@ -1,0 +1,6 @@
+{
+  "name": "bio-henriqueborn",
+  "private": true,
+  "scripts": { "start": "bun server.ts" },
+  "engines": { "bun": ">=1.1" }
+}
