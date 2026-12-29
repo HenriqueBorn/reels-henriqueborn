@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Henrique Born</title>
+<meta name="description" content="Escreva para Henrique Born e conheça a Contrattu e a DOXX.">
+<meta name="theme-color" content="#1c2f52">
+<link rel="icon" href="/henrique.jpg">
+<style>
+:root{--azul:#1c2f52;--claro:#c3cee2;--linha:#465a80;--couro:#e9a578}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:var(--azul);color:#fff;font:1.0625rem/1.5 "Avenir Next",Avenir,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:35rem;min-height:100svh;margin:0 auto;padding:1.75rem 1.5rem max(1.75rem,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:.875rem;font-weight:600}
+header img{width:3.5rem;height:3.5rem;border-radius:50%;display:block}
+.conversa{margin:auto 0;padding:2.5rem 0}
+h1{margin:0 0 1.5rem;font-size:clamp(2.25rem,10.5vw,3.5rem);line-height:1.06;font-weight:600;letter-spacing:-.03em;text-wrap:balance}
+h1:focus{outline:none}
+textarea{display:block;width:100%;min-height:8.5rem;padding:1rem 1.125rem;border:0;border-radius:.875rem;background:#fff;color:#14213d;font:inherit;font-size:1.125rem;resize:vertical;field-sizing:content;max-height:50svh}
+textarea::placeholder{color:#5c6880;opacity:1}
+button{font:inherit;font-weight:600;cursor:pointer;min-height:3.25rem;border-radius:.875rem}
+.enviar{width:100%;margin-top:.75rem;border:0;background:var(--couro);color:#1b1a1c}
+.enviar:hover{background:#f2b48b}
+.enviar:disabled{opacity:.65;cursor:default}
+.erro{margin:.75rem 0 0;color:#ffd0b5}
+.erro:empty{display:none}
+.outra{border:1px solid var(--linha);background:none;color:#fff;padding:0 1.25rem}
+.outra:hover{background:#263c64}
+:focus-visible{outline:3px solid var(--couro);outline-offset:3px}
+[hidden]{display:none!important}
+nav a{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0;border-top:1px solid var(--linha);color:inherit;text-decoration:none}
+nav strong{display:block;font-size:1.1875rem;font-weight:600;line-height:1.3}
+nav span{color:var(--claro);font-size:.9375rem;line-height:1.4}
+nav a:hover strong{text-decoration:underline;text-underline-offset:.2em}
+nav svg{flex:none;width:1.25rem;height:1.25rem;color:var(--couro)}
+</style>
+</head>
+<body>
+<main>
+  <header><img src="/henrique.jpg" alt="" width="56" height="56">Henrique Born</header>
+
+  <div class="conversa">
+    <form id="form">
+      <h1><label for="texto">No que posso te ajudar?</label></h1>
+      <textarea id="texto" name="texto" maxlength="2000" required placeholder="Escreva aqui. Deixe seu WhatsApp ou @ para eu te responder."></textarea>
+      <button class="enviar" id="enviar">Enviar</button>
+      <p class="erro" id="erro" role="alert"></p>
+    </form>
+    <div id="enviada" hidden>
+      <h1 id="ok" tabindex="-1">Sua mensagem foi enviada.</h1>
+      <button class="outra" id="outra" type="button">Escrever outra</button>
+    </div>
+  </div>
+
+  <nav aria-label="Minhas empresas">
+    <a href="https://contrattu.com.br/"><div><strong>Contrattu</strong><span>Crie contratos e envie para assinatura digital</span></div><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8"/></svg></a>
+    <a href="https://doxx.com.br/"><div><strong>DOXX</strong><span>Crie e automatize documentos jurídicos</span></div><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8"/></svg></a>
+  </nav>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const texto = $("texto").value.trim();
+  $("erro").textContent = "";
+  if (!texto) { $("erro").textContent = "Escreva sua mensagem antes de enviar."; $("texto").focus(); return; }
+  $("enviar").disabled = true;
+  $("enviar").textContent = "Enviando...";
+  try {
+    const r = await fetch("/mensagem", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ texto }) });
+    if (r.status === 429) throw new Error("Você enviou várias mensagens seguidas. Espere um minuto e tente de novo.");
+    if (!r.ok) throw new Error();
+    $("form").reset();
+    $("form").hidden = true;
+    $("enviada").hidden = false;
+    $("ok").focus();
+  } catch (err) {
+    $("erro").textContent = (err.name === "Error" && err.message) || "Sua mensagem não foi enviada. Confira a conexão e tente de novo.";
+  } finally {
+    $("enviar").disabled = false;
+    $("enviar").textContent = "Enviar";
+  }
+});
+$("outra").addEventListener("click", () => {
+  $("enviada").hidden = true;
+  $("form").hidden = false;
+  $("texto").focus();
+});
+</script>
+</body>
+</html>
