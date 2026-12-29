@@ -51,27 +51,14 @@ h1{margin:0 0 1.5rem;font-size:clamp(2rem,8.6vw,2.75rem);line-height:1.08;font-w
 .recorte{position:relative;z-index:2}
 .carta{position:relative;padding:1.375rem 1.375rem 1rem;background:#fff;color:var(--tinta);border-radius:.25rem;font-size:1.0625rem;line-height:1.65}
 .carta p{margin:0 0 .5rem}
-.vaga{display:inline;padding:.0625rem .125rem;margin:0 -.125rem;border:0;border-radius:.25rem;background:none;color:inherit;font:inherit;font-weight:650;text-align:left;cursor:pointer;overflow-wrap:anywhere}
-.vaga:disabled{cursor:default}
-.vaga.vazia{display:inline-block;width:var(--l,6rem);height:1.375rem;padding:0;margin:0;vertical-align:-.25rem;border-bottom:2px dotted var(--borda);border-radius:0}
-.vaga.vazia.atual{border-bottom:2px solid var(--couro-3);background:linear-gradient(90deg,#f9e4d6,#fdf3ec)}
-.vaga:not(.vazia).atual{background:#f9e4d6}
-.vaga:not(:disabled):hover{background:#eef1f6}
-.duvida{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;white-space:pre-line;width:100%;margin:0}
-.duvida.vazia{display:block;width:100%;height:1.5rem;margin-bottom:.25rem}
-.letra{animation:tinta .45s var(--sai)}
-@keyframes tinta{from{color:var(--couro-3);opacity:.2}}
-.assinatura{height:3.5rem;margin:0!important;font:400 2.75rem/3.5rem Assinatura,cursive;text-align:right;white-space:nowrap;overflow:hidden;padding-right:.5rem}
-.batida{animation:batida .4s var(--sai)}
-@keyframes batida{40%{transform:translateY(4px) scale(.992)}}
-.voando{position:fixed;z-index:20;margin:0;pointer-events:none;font-weight:650;color:#1d1a1a;background:var(--couro);border-radius:.5rem;display:flex;align-items:center;padding:0 .9375rem;line-height:1.25}
+.carta b{font-weight:650;overflow-wrap:anywhere}
+#c-whatsapp{white-space:nowrap}
+.duvida{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;white-space:pre-line}
+.assinatura{visibility:hidden;height:3.5rem;margin:0!important;font:400 2.75rem/3.5rem Assinatura,cursive;text-align:right;white-space:nowrap;overflow:hidden;padding-right:.5rem}
 
 /* perguntas */
-.passo{margin-top:1.5rem}
-.passo.entra>*{animation:entra .5s var(--sai) both}
-.passo.entra>*:nth-child(2){animation-delay:.06s}
-.passo.entra>*:nth-child(3){animation-delay:.12s}
-@keyframes entra{from{opacity:0;transform:translateY(1rem)}}
+.passo{min-height:0}
+.conta{margin:0 0 .375rem;color:#cbd3e2;font-size:.9375rem}
 .pergunta{display:block;margin:0 0 .75rem;font-size:1.3125rem;line-height:1.25;font-weight:650;letter-spacing:-.01em;outline:none}
 .pergunta small{font-size:1rem;font-weight:400;color:#cbd3e2;letter-spacing:0}
 input,textarea{display:block;width:100%;height:3.5rem;padding:0 1rem;border:2px solid #fff;border-radius:.5rem;background:#fff;color:var(--tinta);font:inherit;font-size:1.125rem}
@@ -93,8 +80,6 @@ button{font:inherit;cursor:pointer}
 .opcoes button:active{transform:scale(.97)}
 .erro{margin:.625rem 0 0;color:#ffc9a8}
 .erro:empty{display:none}
-.treme{animation:treme .35s}
-@keyframes treme{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
 .palco :focus-visible{outline:3px solid var(--couro);outline-offset:2px}
 
 /* envelope */
@@ -129,16 +114,16 @@ button{font:inherit;cursor:pointer}
 
   <section class="palco" id="palco">
     <h1>No que posso te ajudar?</h1>
-    <div class="cena" id="cena">
+    <div class="cena" id="cena" aria-hidden="true" hidden>
       <div class="env fundo"></div>
       <div class="env aba" id="aba"></div>
       <div class="recorte" id="recorte">
         <div class="carta" id="carta">
           <p>Oi, Henrique!</p>
-          <p>Meu nome é <button type="button" class="vaga" data-passo="nome" aria-label="Alterar nome"></button>. Preciso de ajuda <button type="button" class="vaga" data-passo="assunto" style="--l:9rem" aria-label="Alterar assunto"></button>.</p>
-          <button type="button" class="vaga duvida" data-passo="texto" aria-label="Alterar dúvida"></button>
-          <p>Me chama no WhatsApp <button type="button" class="vaga" data-passo="whatsapp" style="--l:8rem" aria-label="Alterar WhatsApp"></button><span id="trecho-insta"> ou no Instagram <button type="button" class="vaga" data-passo="instagram" aria-label="Alterar Instagram"></button></span>.</p>
-          <p class="assinatura" id="assinatura" aria-hidden="true"></p>
+          <p>Meu nome é <b id="c-nome"></b>. Preciso de ajuda <b id="c-assunto"></b>.</p>
+          <p class="duvida" id="c-texto"></p>
+          <p>Me chama no WhatsApp <b id="c-whatsapp"></b><span id="c-insta"> ou no Instagram <b id="c-instagram"></b></span>.</p>
+          <p class="assinatura" id="assinatura"></p>
         </div>
       </div>
       <div class="env frente"></div>
@@ -146,6 +131,7 @@ button{font:inherit;cursor:pointer}
     </div>
 
     <form id="form" novalidate>
+      <p class="conta" id="conta"></p>
       <div class="passo" data-passo="assunto">
         <p class="pergunta" id="p-assunto" tabindex="-1">Preciso de ajuda em:</p>
         <div class="opcoes" role="group" aria-labelledby="p-assunto">
@@ -189,7 +175,6 @@ button{font:inherit;cursor:pointer}
 <script>
 const $ = (id) => document.getElementById(id);
 const passo = (n) => document.querySelector(`.passo[data-passo=${n}]`);
-const vaga = (n) => document.querySelector(`.vaga[data-passo=${n}]`);
 const PASSOS = ["assunto", "nome", "whatsapp", "instagram", "texto"];
 const calmo = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const SAI = "cubic-bezier(.22,1,.36,1)", MEIO = "cubic-bezier(.65,0,.35,1)";
@@ -211,42 +196,14 @@ const regras = {
   texto: (v) => v ? "" : "Escreva sua dúvida.",
 };
 
-/* escreve na carta; só a última letra digitada anima */
-function escrever(el, novo) {
-  const antes = el.textContent;
-  el.classList.toggle("vazia", !novo);
-  if (novo === antes) return;
-  if (novo.length === antes.length + 1 && novo.startsWith(antes)) {
-    const l = document.createElement("span");
-    l.className = "letra";
-    l.textContent = novo.slice(-1);
-    el.replaceChildren(antes, l);
-  } else el.textContent = novo;
-}
-function desenhar() {
-  escrever(vaga("nome"), dados.nome.trim());
-  escrever(vaga("assunto"), dados.frase);
-  escrever(vaga("whatsapp"), formatar(dados.whatsapp.trim()));
-  const p = perfil(dados.instagram.trim());
-  escrever(vaga("instagram"), p && "@" + p);
-  escrever(vaga("texto"), dados.texto.trim());
-  const a = $("assinatura");
-  a.textContent = dados.nome.trim().split(/\s+/).slice(0, 2).join(" ");
-  $("trecho-insta").hidden = semInsta && !p;
-  const preenchido = (n) => !!(n === "assunto" ? dados.assunto : dados[n].trim());
-  PASSOS.forEach((n) => {
-    vaga(n).disabled = !preenchido(n) || n === atual;
-    vaga(n).classList.toggle("atual", n === atual);
-  });
-}
 function ir(n, focar = true) {
   atual = n;
   $("erro").textContent = "";
-  PASSOS.forEach((p) => { passo(p).hidden = p !== n; passo(p).classList.toggle("entra", p === n); });
+  PASSOS.forEach((p) => { passo(p).hidden = p !== n; });
   $("botoes").hidden = n === "assunto";
   $("prazer").textContent = `Prazer, ${dados.nome.trim().split(/\s+/)[0]}!`;
+  $("conta").textContent = `Pergunta ${PASSOS.indexOf(n) + 1} de ${PASSOS.length}`;
   rotular();
-  desenhar();
   if (focar) (n === "assunto" ? $("p-assunto") : $(n)).focus({ preventScroll: n === "assunto" });
   if (focar && n !== "assunto") mostrarBotoes();
 }
@@ -266,49 +223,21 @@ function proximo() {
 }
 function falhar(msg) {
   $("erro").textContent = msg;
-  const c = $(atual);
-  c.classList.remove("treme"); void c.offsetWidth; c.classList.add("treme");
-  c.focus();
+  $(atual).focus();
 }
 
-/* o assunto escolhido sai do botão e pousa na carta */
-document.querySelectorAll(".opcoes button").forEach((b) => b.addEventListener("click", async () => {
-  const de = b.getBoundingClientRect();
+document.querySelectorAll(".opcoes button").forEach((b) => b.addEventListener("click", () => {
   dados.assunto = b.textContent;
   dados.frase = b.dataset.frase;
-  const toque = matchMedia("(pointer:coarse)").matches;
-  ir(proximo(), !toque);
-  const alvo = vaga("assunto"), para = alvo.getClientRects()[0];
-  if (calmo || !para) return;
-  const v = document.createElement("div");
-  v.className = "voando";
-  v.setAttribute("aria-hidden", "true");
-  v.textContent = b.textContent;
-  Object.assign(v.style, { left: de.left + "px", top: de.top + "px", width: de.width + "px", height: de.height + "px" });
-  document.body.append(v);
-  alvo.style.opacity = 0;
-  const x = para.left - de.left, y = para.top - de.top - (de.height - para.height) / 2;
-  await v.animate([
-    { transform: "none" },
-    { transform: `translate(${x * .35}px,${y * .6 - 24}px) rotate(-3deg) scale(1.03)`, offset: .45 },
-    { transform: `translate(${x - 12}px,${y}px)`, opacity: 1, offset: .92 },
-    { transform: `translate(${x - 12}px,${y}px)`, opacity: 0 },
-  ], { duration: 620, easing: MEIO }).finished;
-  v.remove();
-  alvo.style.opacity = "";
-  $("carta").classList.add("batida");
-  $("carta").addEventListener("animationend", () => $("carta").classList.remove("batida"), { once: true });
+  ir(proximo());
 }));
 
 ["nome", "whatsapp", "instagram", "texto"].forEach((n) => $(n).addEventListener("input", (e) => {
   dados[n] = e.target.value;
   if (n === "instagram" && dados[n].trim()) semInsta = false;
   if ($("erro").textContent && !regras[n](dados[n].trim())) $("erro").textContent = "";
-  desenhar();
   rotular();
-  if (n === "texto") mostrarBotoes();
 }));
-document.querySelectorAll(".vaga").forEach((v) => v.addEventListener("click", () => ir(v.dataset.passo)));
 $("voltar").addEventListener("click", () => ir(PASSOS[PASSOS.indexOf(atual) - 1]));
 
 $("form").addEventListener("submit", async (e) => {
@@ -339,31 +268,56 @@ $("form").addEventListener("submit", async (e) => {
   $("retorno").textContent = `Obrigado, ${dados.nome.trim().split(/\s+/)[0]}. Vou responder no seu WhatsApp.`;
   document.activeElement.blur();
   $("form").hidden = true;
+  await escreverCarta();
   await envelopar();
   $("fim").hidden = false;
   $("fim").animate([{ opacity: 0, transform: "translateY(1rem)" }, { opacity: 1, transform: "none" }], { duration: calmo ? 0 : 500, easing: SAI });
   $("ok").focus({ preventScroll: true });
 });
 
-/* a carta entra no envelope, a aba fecha e o lacre HB sela */
+const t = (ms) => calmo ? 0 : ms;
 let animacoes = [];
+function mover(el, quadros, op) {
+  const a = el.animate(quadros, { fill: "both", easing: SAI, ...op, duration: t(op.duration), delay: t(op.delay || 0) });
+  animacoes.push(a);
+  return a.finished;
+}
+
+/* no fim, as respostas viram uma carta assinada */
+async function escreverCarta() {
+  const p = perfil(dados.instagram.trim());
+  $("c-nome").textContent = dados.nome.trim();
+  $("c-assunto").textContent = dados.frase;
+  $("c-texto").textContent = dados.texto.trim();
+  $("c-whatsapp").textContent = formatar(dados.whatsapp.trim());
+  $("c-instagram").textContent = "@" + p;
+  $("c-insta").hidden = !p;
+  $("assinatura").textContent = dados.nome.trim().split(/\s+/).slice(0, 2).join(" ");
+  $("cena").hidden = false;
+  $("palco").style.minHeight = innerHeight + "px";
+  $("palco").scrollIntoView({ behavior: calmo ? "auto" : "smooth" });
+  const linhas = [...$("carta").querySelectorAll("p:not(.assinatura)")];
+  await Promise.all([
+    mover($("carta"), [{ opacity: 0, transform: "translateY(3rem)" }, { opacity: 1, transform: "none" }], { duration: 600 }),
+    ...linhas.map((l, i) => mover(l, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: 550, delay: 350 + i * 300, easing: MEIO })),
+  ]);
+  const a = $("assinatura"), faixa = document.createRange();
+  faixa.selectNodeContents(a);
+  const resto = Math.min(100, faixa.getBoundingClientRect().width / a.offsetWidth * 100 + 6);
+  a.style.visibility = "visible";
+  await mover(a, [{ clipPath: `inset(0 ${resto}% 0 0)` }, { clipPath: "inset(0 0 0 0)" }], { duration: 900, easing: MEIO });
+  await new Promise((ok) => setTimeout(ok, t(500)));
+}
+
+/* a carta entra no envelope, a aba fecha e o lacre HB sela */
 async function envelopar() {
   const cena = $("cena"), carta = $("carta"), recorte = $("recorte"), aba = $("aba");
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
   const env = 12 * rem, alto = Math.max(carta.offsetHeight, env + 8 * rem);
-  const t = (ms) => calmo ? 0 : ms;
-  const mover = (el, quadros, op) => {
-    const a = el.animate(quadros, { fill: "forwards", easing: SAI, ...op, duration: t(op.duration), delay: t(op.delay || 0) });
-    animacoes.push(a);
-    return a.finished;
-  };
   const partes = [...document.querySelectorAll(".env")];
   cena.style.height = alto + "px";
   recorte.style.cssText = "position:absolute;inset:0;overflow:hidden;border-radius:.375rem";
   partes.forEach((p) => p.style.visibility = "visible");
-  document.querySelector(".vaga.atual")?.classList.remove("atual");
-  $("palco").style.minHeight = Math.max($("palco").offsetHeight, innerHeight) + "px";
-  $("palco").scrollIntoView({ behavior: calmo ? "auto" : "smooth" });
   await Promise.all([
     mover(carta, [{ transform: "none" }, { transform: "scale(.86)" }], { duration: 500 }),
     ...partes.map((p) => mover(p, [
@@ -386,10 +340,11 @@ async function envelopar() {
 function comecar() {
   animacoes.forEach((a) => a.cancel());
   animacoes = [];
-  ["palco", "cena", "recorte", "aba", "selo"].forEach((i) => $(i).removeAttribute("style"));
+  ["palco", "cena", "recorte", "aba", "selo", "assinatura"].forEach((i) => $(i).removeAttribute("style"));
   document.querySelectorAll(".env").forEach((p) => p.removeAttribute("style"));
   dados = { assunto: "", frase: "", nome: "", whatsapp: "", instagram: "", texto: "" };
   semInsta = false;
+  $("cena").hidden = true;
   $("form").reset();
   $("form").hidden = false;
   $("fim").hidden = true;
