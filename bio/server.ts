@@ -9,7 +9,16 @@ const POR_MINUTO = 5;
 
 await mkdir(DIR, { recursive: true });
 
-type Mensagem = { em: string; texto: string };
+type Mensagem = { em: string; nome: string; whatsapp: string; instagram: string; texto: string };
+
+const PUBLICOS: Record<string, string> = {
+  "/": "index.html",
+  "/henrique.jpg": "henrique.jpg",
+  "/icone.png": "icone.png",
+  "/contrattu.svg": "contrattu.svg",
+  "/doxx.png": "doxx.png",
+  "/fonte.woff2": "fonte.woff2",
+};
 
 let envios = new Map<string, number>();
 setInterval(() => (envios = new Map()), 60_000);
@@ -25,13 +34,35 @@ function autorizado(req: Request) {
   return timingSafeEqual(hash(par.slice(par.indexOf(":") + 1)), hash(SENHA));
 }
 
-async function avisar(texto: string) {
+const campo = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+
+/** Só os dígitos, com DDI. Sem "+", número de 10 ou 11 dígitos é do Brasil. */
+function normalizarWhatsapp(v: string) {
+  const d = v.replace(/\D/g, "");
+  if (v.startsWith("+")) return /^\d{8,15}$/.test(d) ? d : null;
+  if (/^\d{10,11}$/.test(d)) return `55${d}`;
+  return /^55\d{10,11}$/.test(d) ? d : null;
+}
+
+/** Aceita @perfil, perfil ou o link do perfil. Vazio é permitido. */
+function normalizarInstagram(v: string) {
+  const p = v.replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/[/?].*$/, "");
+  return p === "" || /^[\w.]{1,30}$/.test(p) ? p : null;
+}
+
+async function avisar(m: Mensagem) {
   if (!TELEGRAM_TOKEN || !TELEGRAM_CHAT_ID) return;
   try {
     const r = await fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: `Mensagem da bio:\n\n${texto}` }),
+      body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: [
+          `Mensagem de ${m.nome}`,
+          `https://wa.me/${m.whatsapp}`,
+          m.instagram && `https://instagram.com/${m.instagram}`,
+          `\n${m.texto}`,
+        ].filter(Boolean).join("\n"),
+      }),
       signal: AbortSignal.timeout(10_000),
     });
     if (!r.ok) console.error("Telegram respondeu", r.status);
@@ -46,12 +77,16 @@ async function receber(req: Request, ip: string) {
   if (n > POR_MINUTO) return new Response(null, { status: 429 });
 
   const corpo = await req.json().catch(() => null);
-  const texto = typeof corpo?.texto === "string" ? corpo.texto.trim() : "";
-  if (!texto || texto.length > LIMITE) return new Response(null, { status: 400 });
+  const nome = campo(corpo?.nome);
+  const whatsapp = normalizarWhatsapp(campo(corpo?.whatsapp));
+  const instagram = normalizarInstagram(campo(corpo?.instagram));
+  const texto = campo(corpo?.texto);
+  if (!nome || nome.length > 100 || !whatsapp || instagram === null || !texto || texto.length > LIMITE)
+    return new Response(null, { status: 400 });
 
-  const m: Mensagem = { em: new Date().toISOString(), texto };
+  const m: Mensagem = { em: new Date().toISOString(), nome, whatsapp, instagram, texto };
   await appendFile(ARQUIVO, JSON.stringify(m) + "\n");
-  void avisar(texto);
+  void avisar(m);
   return new Response(null, { status: 204 });
 }
 
@@ -63,11 +98,12 @@ async function caixa() {
     dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo",
   });
   const itens = msgs
-    .map((m) => `<li><time>${data.format(new Date(m.em))}</time><p>${esc(m.texto)}</p></li>`)
+    .map((m) => `<li><h2>${esc(m.nome)}</h2><time>${data.format(new Date(m.em))}</time><p>${esc(m.texto)}</p>
+<a href="https://wa.me/${m.whatsapp}">Responder no WhatsApp</a>${m.instagram ? `<a href="https://instagram.com/${m.instagram}">@${m.instagram}</a>` : ""}</li>`)
     .join("");
   return new Response(
     `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Mensagens</title>
-<style>body{font:17px/1.5 system-ui,sans-serif;max-width:38rem;margin:0 auto;padding:2rem 1.25rem;color:#14213d;background:#fff}h1{font-size:1.5rem}ul{list-style:none;padding:0}li{padding:1.1rem 0;border-top:1px solid #d5dae3}time{color:#566176;font-size:.875rem}p{margin:.25rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<style>body{font:17px/1.5 system-ui,sans-serif;max-width:38rem;margin:0 auto;padding:2rem 1.25rem;color:#14213d;background:#fff}h1{font-size:1.5rem}ul{list-style:none;padding:0}li{padding:1.1rem 0;border-top:1px solid #d5dae3}time{color:#566176;font-size:.875rem}h2{font-size:1.125rem;margin:0}a{display:inline-block;padding:.5rem 1.25rem .5rem 0;color:#1c4fa8}p{margin:.5rem 0 .25rem;white-space:pre-wrap;overflow-wrap:anywhere}</style>
 <h1>Mensagens (${msgs.length})</h1>${itens ? `<ul>${itens}</ul>` : "<p>Nenhuma mensagem ainda.</p>"}`,
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } },
   );
@@ -83,8 +119,8 @@ const servidor = Bun.serve({
       return receber(req, ip);
     }
     if (req.method !== "GET" && req.method !== "HEAD") return new Response(null, { status: 405 });
-    if (pathname === "/") return new Response(Bun.file(`${import.meta.dir}/index.html`));
-    if (pathname === "/henrique.jpg") return new Response(Bun.file(`${import.meta.dir}/henrique.jpg`));
+    const publico = Object.hasOwn(PUBLICOS, pathname) && PUBLICOS[pathname];
+    if (publico) return new Response(Bun.file(`${import.meta.dir}/${publico}`));
     if (pathname === "/caixa") {
       if (autorizado(req)) return caixa();
       return new Response("Senha necessária", {
