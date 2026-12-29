@@ -9,6 +9,8 @@ export type Config = {
   cores: {azul: string; branco: string; amarelo: string; vidro: string};
   tempo: {entrada_inicio: number; entrada_duracao: number; saida_inicio: number; saida_duracao: number; transicao: number};
   painel: {largura: number; altura: number; centro_x: number; centro_y: number; giro_y: number; giro_x: number; acompanhamento: number; limite_x: number; limite_y: number};
+  digitacao: {ativo: boolean; texto: string; tamanho: number};
+  teclado: {ativo: boolean; centro_x: number; largura: number; profundidade: number; inclinacao: number; colunas: number; linhas: number; inicio: number};
   projetor: {deslocamento_x: number; deslocamento_y: number};
   particulas: number; obturador: number; telas: Tela[];
 };

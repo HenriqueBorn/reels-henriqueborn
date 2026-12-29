@@ -9,9 +9,10 @@ if [ -z "${PULAR_RASTREIO:-}" ]; then
   python3 rastreamento/rastrear.py trabalho/quadros
 fi
 if [ "$modo" = final ]; then escala=1; amostras=4; else escala=0.5; amostras=1; fi
-rm -rf trabalho/luz trabalho/densidade trabalho/pacote; mkdir -p trabalho/luz trabalho/densidade
+rm -rf trabalho/luz trabalho/densidade trabalho/mesa trabalho/pacote; mkdir -p trabalho/luz trabalho/densidade trabalho/mesa
 npx remotion bundle --out-dir trabalho/pacote --log=error >/dev/null
 r() { npx remotion render trabalho/pacote Holograma "$1" --sequence --image-format=png --image-sequence-pattern='[frame].[ext]' --log=error --concurrency=4 "${@:2}" >/dev/null; }
 r trabalho/densidade --scale=0.5 --props='{"passe":"densidade"}'
 r trabalho/luz --scale=$escala --props="{\"amostras\":$amostras}"
+r trabalho/mesa --scale=$escala --props="{\"amostras\":$amostras,\"passe\":\"mesa\"}"
 python3 composicao/compor.py "$video" "$saida" --escala $escala --amostras $amostras

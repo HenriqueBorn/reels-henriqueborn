@@ -5,8 +5,9 @@ import * as THREE from 'three';
 import {Cantos, Feixe, Particulas, Texto, Traco, V3, Vidro, arco} from './componentes';
 import {Config, Movimento, Series, Tela, amostrar, formatar, mistura, preparar, rampa} from './dados';
 import {GraficoHolo} from './graficos';
+import {LetrasVoando, Teclado, TextoDigitado} from './teclado';
 
-export type PropsHolograma = {config: Config; movimento: Movimento | null; amostras: number; passe: 'luz' | 'densidade'};
+export type PropsHolograma = {config: Config; movimento: Movimento | null; amostras: number; passe: 'luz' | 'densidade' | 'mesa'};
 const FOCO = 1344; // mesma distância focal usada no PnP do rastreamento
 const mundo = (x: number, y: number, z = 0): V3 => [x - 540, 960 - y, z];
 
@@ -29,10 +30,10 @@ const TelaHolo: React.FC<{tela: Tela; s: Series; q: number; c: Config; entra: nu
       <Traco pontos={[[-L / 2, topo - 76, 0], [L / 2, topo - 76, 0]]} cor={c.cores.azul} ate={entra} opacidade={0.6 * op} />
       <Traco pontos={[[-L / 2, topo - 76, 1], [-L / 2 + 54, topo - 76, 1]]} cor={c.cores.amarelo} espessura={5} ate={entra} opacidade={op} />
     </group>
-    <group position={[0, 0, 34]}>
+    {c.digitacao.ativo ? null : <group position={[0, 0, 34]}>
       <Texto texto={numero} tamanho={124} cor={pulso > 0.45 ? c.cores.amarelo : c.cores.branco} pos={[-L / 2 - 5, topo - 170, pulso * 30]} opacidade={op} />
       <Texto texto={tela.legenda} tamanho={32} cor={c.cores.branco} peso={400} pos={[-L / 2, topo - 256, -10]} opacidade={op * 0.9} />
-    </group>
+    </group>}
     <group position={[0, -topo + 118, 18]}><GraficoHolo g={tela.grafico} s={s} q={q} k={rampa(entra, 0.15, 0.85, Easing.inOut(Easing.cubic))} op={op} cores={c.cores} largura={L} altura={186} /></group>
     <group position={[0, -topo + 46, 10]}>
       <Traco pontos={[[-L / 2, 34, 0], [L / 2, 34, 0]]} cor={c.cores.azul} ate={entra} opacidade={0.4 * op} />
@@ -52,11 +53,12 @@ const Ondas: React.FC<{s: Series; q: number; c: Config; forca: number}> = ({s, q
   return <group key={k.quadro} position={mundo(k.x, k.y + 4)} rotation={[-1.42, 0, 0]}><Traco pontos={arco(14 + e * 92, 0, 6.3)} cor={c.cores.azul} espessura={5} opacidade={(1 - e) * forca * 0.9} /></group>;
 })}</>;
 
-const Cena: React.FC<{c: Config; s: Series; q: number; dens: boolean; px: number}> = ({c, s, q, dens, px}) => {
+const Cena: React.FC<{c: Config; s: Series; q: number; dens: boolean; mesa: boolean; px: number}> = ({c, s, q, dens, mesa, px}) => {
   const t = q / s.fps, T = c.tempo, p = c.painel;
   const abreX = rampa(t, T.entrada_inicio, T.entrada_duracao, Easing.out(Easing.cubic)), abreY = rampa(t, T.entrada_inicio + T.entrada_duracao * 0.12, T.entrada_duracao * 0.88, Easing.out(Easing.cubic));
   const fecha = rampa(t, T.saida_inicio, T.saida_duracao, Easing.in(Easing.quad)), vivo = t >= T.entrada_inicio && fecha < 1;
   if (!vivo) return null;
+  if (mesa) return <><Teclado s={s} q={q} c={c} sai={fecha} /><Ondas s={s} q={q} c={c} forca={1 - fecha} /></>;
   const fx = rampa(fecha, 0.35, 0.65, Easing.linear), fy = rampa(fecha, 0, 0.6, Easing.linear);
   const ax = amostrar(s.x, q) + c.projetor.deslocamento_x, ay = amostrar(s.y, q) + c.projetor.deslocamento_y; const anc = mundo(ax, ay, 0);
   const presente = amostrar(s.presenca, q), dx = amostrar(s.dx, q), dy = amostrar(s.dy, q);
@@ -75,13 +77,14 @@ const Cena: React.FC<{c: Config; s: Series; q: number; dens: boolean; px: number
       {dens ? null : <>
         <Cantos largura={p.largura} altura={p.altura} cor={c.cores.branco} k={abreY} />
         {c.telas.map((k, i) => { const fim = c.telas[i + 1]?.inicio; const entra = rampa(t, k.inicio + (i ? T.transicao * 0.2 : 0), i ? T.transicao * 2 : 0.8, Easing.out(Easing.quad)), sai = fim === undefined ? rampa(fecha, 0, 0.4) : rampa(t, fim, T.transicao); return i > tela || sai >= 1 || entra <= 0 ? null : <TelaHolo key={i} tela={k} s={s} q={q} c={c} entra={entra} sai={sai} />; })}
+        {c.digitacao.ativo ? <TextoDigitado s={s} q={q} c={c} op={rampa(t, c.telas[0].inicio, 0.3) * (1 - rampa(fecha, 0, 0.4))} /> : null}
       </>}
     </group>
     {dens ? null : <>
       <Feixe de={anc} a={canto(1, -1)} b={canto(1, 1)} cor={c.cores.azul} forca={1.0 * liga * forca} t={t} />
       <Feixe de={anc} a={canto(-1, -1)} b={canto(1, -1)} cor={c.cores.azul} forca={0.6 * liga * forca} t={t} />
       <Projetor pos={anc} t={t} forca={liga} c={c} />
-      <Ondas s={s} q={q} c={c} forca={1} />
+      {c.digitacao.ativo ? <LetrasVoando s={s} q={q} c={c} destino={canto(-0.35, 0.45)} /> : null}
       <Particulas total={c.particulas} t={t} origem={anc} destino={pos} area={[p.largura * 1.25, p.altura * 1.15]} forca={va * 0.9} cor={c.cores.branco} px={px} />
     </>}
   </>;
@@ -95,7 +98,7 @@ export const Holograma: React.FC<PropsHolograma> = ({config, movimento, amostras
   return <AbsoluteFill style={{backgroundColor: '#000'}}>
     <ThreeCanvas width={width} height={height} flat gl={{antialias: true, preserveDrawingBuffer: true}} camera={{fov: THREE.MathUtils.radToDeg(2 * Math.atan(960 / FOCO)), position: [0, 0, FOCO], near: 10, far: 5000}}>
       <color attach="background" args={['#000']} />
-      <Cena c={config} s={s} q={q} dens={passe === 'densidade'} px={typeof window === 'undefined' ? 1 : window.devicePixelRatio} />
+      <Cena c={config} s={s} q={q} dens={passe === 'densidade'} mesa={passe === 'mesa'} px={typeof window === 'undefined' ? 1 : window.devicePixelRatio} />
     </ThreeCanvas>
   </AbsoluteFill>;
 };

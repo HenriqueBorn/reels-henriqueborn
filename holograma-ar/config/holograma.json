@@ -7,11 +7,13 @@
     "giro_y": 20, "giro_x": -4,
     "acompanhamento": 0.75, "limite_x": 52, "limite_y": 90
   },
+  "digitacao": { "ativo": true, "texto": "MATHEUS LEIVAS", "tamanho": 88 },
+  "teclado": { "ativo": true, "centro_x": 555, "largura": 560, "profundidade": 236, "inclinacao": 46, "colunas": 11, "linhas": 4, "inicio": 0.65 },
   "projetor": { "deslocamento_x": -136, "deslocamento_y": 0 },
   "particulas": 70,
   "luz": {
     "holograma": 1.0, "brilho": 0.85, "vidro": 0.62, "parede": 0.5, "mao": 1.0, "contorno_mao": 0.45,
-    "reflexo_mesa": 1.0, "dispersao": 1.6, "grao": 1.0
+    "teclado": 1.0, "reflexo_mesa": 1.0, "dispersao": 1.6, "grao": 1.0
   },
   "obturador": 0.5,
   "telas": [

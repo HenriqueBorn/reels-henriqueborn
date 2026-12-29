@@ -27,6 +27,8 @@ Diagnóstico com a âncora desenhada, depois de uma prévia:
 
 **Gráficos.** `linha`, `barras3d`, `trajetoria3d` e `medidor`. Com `"valores": [12, 30, 45]`, `linha`, `barras3d` e `medidor` usam os seus números.
 
+**Teclado e texto.** `digitacao.texto` é escrito uma letra por toque detectado (até 16 neste vídeo; uma palavra por linha). `"ativo": false` volta a mostrar o número de cada tela. `teclado` define posição, tamanho e quantidade de teclas.
+
 **Correção manual.** O campo `resumo.revisar` do `movimento.json` lista os quadros de baixa confiança. Exemplo:
 
 ```json

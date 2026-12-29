@@ -47,7 +47,8 @@ def quadro(i):
     dest = f'{o["saida_quadros"]}/{i:04d}.png'
     # motion blur: média dos subquadros dentro do obturador, em luz linear
     L = media("luz", i, o["S"], H, W)
-    if L.max() < 1e-4: cv2.imwrite(dest, orig, [cv2.IMWRITE_PNG_COMPRESSION, 1]); return 0
+    T = media("mesa", i, o["S"], H, W) * K["teclado"]
+    if L.max() < 1e-4 and T.max() < 1e-4: cv2.imwrite(dest, orig, [cv2.IMWRITE_PNG_COMPRESSION, 1]); return 0
     D = media("densidade", i, 1, H, W)[..., :1] * K["vidro"]
     M = cv2.imread(f'{o["trabalho"]}/mascara/{os.path.basename(o["arqs"][i])}', 0)
     if e != 1: M = cv2.resize(M, (W, H), interpolation=cv2.INTER_AREA)
@@ -74,6 +75,11 @@ def quadro(i):
         borda = np.clip((gx * dx + gy * dy) / d, 0, 1)
         espelho = np.arange(H); borda[m:] = borda[np.clip(2 * m - espelho[m:], 0, H - 1)] * .35
         out += (borda * a[..., 0])[..., None] * perto * np.float32([1, .72, .5]) * .55 * K["contorno_mao"]
+    # teclado: está sobre o tampo, então cobre o reflexo da mão e só o dedo que toca passa na frente
+    if T.max() > 1e-4:
+        T = cv2.GaussianBlur(T, (0, 0), max(.35, .8 * e)); d = np.clip((np.arange(H) - (m + 10 * e)) / (14 * e), 0, 1).astype(np.float32).reshape(-1, 1, 1)
+        frente = 1 - a * (1 - d); bt = borrar(T, 6 * e) * .5 + borrar(T, 30 * e) * .7
+        out += (T * 1.15 + bt * K["brilho"]) * frente + pele * borrar(T, 70 * e) * 9 * K["mao"] * a * acima
     # reflexo no tampo: espelha em torno da borda, espalha com a distância, usa a refletância medida
     n = min(H - m, m) - 1; esp = np.zeros_like(L); esp[m:m + n] = ((L + brilho * .8) * livre)[m - n + 1:m + 1][::-1]
     q = K["dispersao"]; r1 = cv2.GaussianBlur(esp, (0, 0), sigmaX=1.5 * e * q, sigmaY=4 * e * q); r2 = cv2.GaussianBlur(esp, (0, 0), sigmaX=6 * e * q, sigmaY=24 * e * q)
@@ -93,8 +99,8 @@ def principal():
     hexa = cfg["cores"]["vidro"].lstrip("#"); q = f"{a.trabalho}/final_{a.escala}"; os.makedirs(q, exist_ok=True)
     arqs = sorted(glob.glob(a.trabalho + "/quadros/*.png"))
     o = dict(escala=a.escala, trabalho=a.trabalho, mesa=mov["linha_mesa_y"], luz=cfg["luz"], S=a.amostras, arqs=arqs, saida_quadros=q, vidro_bgr=[int(hexa[k:k+2], 16) for k in (4, 2, 0)])
-    o["seq"] = {p: sorted(glob.glob(f"{a.trabalho}/{p}/*.png")) for p in ("luz", "densidade")}
-    for p, S in (("luz", a.amostras), ("densidade", 1)):
+    o["seq"] = {p: sorted(glob.glob(f"{a.trabalho}/{p}/*.png")) for p in ("luz", "densidade", "mesa")}
+    for p, S in (("luz", a.amostras), ("densidade", 1), ("mesa", a.amostras)):
         if len(o["seq"][p]) != len(arqs) * S: raise SystemExit(f"{p}: {len(o['seq'][p])} quadros, esperados {len(arqs) * S}")
     idx = [int(x) for x in a.so.split(",")] if a.so else range(len(arqs))
     with ProcessPoolExecutor(4, initializer=preparar, initargs=(o,)) as ex: r = list(ex.map(quadro, idx))
