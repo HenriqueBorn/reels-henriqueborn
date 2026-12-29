@@ -1,0 +1,13 @@
+{
+  "_uso": "arremessos: vazio = detectar sozinho. Para corrigir: [{\"soltar\": 180, \"pegar\": 191}] (quadros, 1 = primeiro).",
+  "fps": 30,
+  "camera": { "foco_px": 1500, "largura_palma_m": 0.078, "inclinacao_graus": 42 },
+  "suavizacao": { "janela_posicao": 5, "janela_profundidade": 25 },
+  "arremesso": { "velocidade_minima_px": 50 },
+  "arremessos": [ { "soltar": 181, "pegar": 190 }, { "soltar": 242, "pegar": 251 }, { "soltar": 290, "pegar": 301 }, { "soltar": 310, "pegar": 321 }, { "soltar": 331, "pegar": 342 } ],
+  "gravidade": 9.81,
+  "mundo": { "raio_m": 0.046, "apoio_normal": 0.45, "giro_inicial": 150, "giro_por_segundo": 14, "giro_no_ar": 120, "eixo_graus": 23.4, "nuvens": 0.85, "atmosfera": 1.0 },
+  "aparecer": { "inicio": 0.25, "duracao": 1.1 },
+  "luz": { "direcao": [-0.5, 0.78, 0.36], "principal": 1.0, "ambiente": 0.42, "rebatida": 0.3, "exposicao": 1.12, "sombra": 0.72, "contato": 0.75, "brilho_na_mao": 0.35 },
+  "obturador": 0.28
+}

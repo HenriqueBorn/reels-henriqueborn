@@ -48,3 +48,26 @@ Depois rode `python3 rastreamento/rastrear.py trabalho/quadros --reusar-mascara`
 1. `rastreamento/rastrear.py`: máscara por diferença contra o fundo limpo; fluxo óptico Lucas-Kanade com verificação ida e volta e RANSAC; a silhueta corrige a deriva; Savitzky-Golay suaviza.
 2. `src/`: cena Three.js em Remotion, com a mesma distância focal do rastreamento. Peças reutilizáveis em `componentes.tsx` e `graficos.tsx`.
 3. `composicao/compor.py`: soma em luz linear, oclusão, luz indireta, reflexo com a refletância do tampo medida na filmagem e motion blur por subquadros. Quadros sem holograma passam intactos para a codificação e o áudio é copiado sem recodificar.
+
+---
+
+# Mundo na mão
+
+Globo 3D apoiado na palma, que voa quando você arremessa. A gravidade é real (9,81 m/s²) e a altura vem do tempo entre soltar e pegar.
+
+```bash
+./produzir_mundo.sh video.mov previa
+./produzir_mundo.sh video.mov final saida/mundo.mp4
+PULAR_RASTREIO=1 ./produzir_mundo.sh video.mov previa   # só mudou o config
+```
+
+Tudo em `config/mundo.json`:
+
+- `arremessos`: lista de quadros `soltar` e `pegar`. Lista vazia = detecção automática pela velocidade da mão. Em gravação nova, comece com ela vazia: os valores atuais são do IMG_5153.
+- `gravidade`: 9.81 é a Terra; 1.62 é a Lua (o globo sobe menos no mesmo tempo no ar, então aumente o intervalo).
+- `mundo`: tamanho em metros, giro, nuvens e atmosfera. `luz`: direção e força da luz, sombra e contato.
+- `camera.inclinacao_graus`: quanto a câmera olha para baixo. É estimado, não medido.
+
+O globo fica sempre na frente da mão: dedos que passem por cima dele não são recortados.
+
+Texturas da Terra: Solar System Scope (CC BY 4.0), via exemplos do three.js.
