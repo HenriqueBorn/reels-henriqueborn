@@ -1,15 +1,18 @@
 {
-  "_uso": "Textos dos cards em 'cards'. tipo: contador | relogio | digitando | mensagens. Os números são ilustrativos.",
+  "_uso": "Textos dos cards em 'cards'. tipo: contador | relogio | digitando | mensagens | alerta | martelo | bateria. A grade tem 4 lugares: do quinto card em diante, cada um substitui o mais antigo. Os números são ilustrativos.",
   "fps": 30,
   "cores": { "azul": "#35b4ff", "branco": "#eef8ff", "amarelo": "#ffc93c", "alerta": "#ff5a4a", "vidro": "#061a30" },
-  "tempo": { "varredura_inicio": 0.3, "varredura_duracao": 1.5, "saida_inicio": 8.15, "saida_duracao": 0.5, "foco": 0.95 },
+  "tempo": { "varredura_inicio": 0.3, "varredura_duracao": 1.5, "saida_inicio": 8.2, "saida_duracao": 0.4, "foco": 0.95 },
   "etiqueta": { "titulo": "CIBORGUE JURÍDICO", "linha": "modo advogado: ativo", "x": 26, "y": 1075, "fim": 3.0 },
   "grade": { "centro_x": 540, "topo": 168, "largura": 478, "altura": 204, "vao": 22, "acompanha_cabeca": 0.3 },
   "cards": [
     { "inicio": 2.0, "tipo": "contador", "titulo": "PROCESSOS", "frase": "Já saiu a decisão?", "ate": 94, "texto": "Concluso há {n} dias" },
     { "inicio": 2.85, "tipo": "mensagens", "titulo": "CLIENTES", "frase": "Doutor, alguma novidade?", "ate": 37, "texto": "{n} mensagens não lidas" },
     { "inicio": 3.7, "tipo": "relogio", "titulo": "PRAZOS", "frase": "02:14:09", "texto": "Contestação vence HOJE" },
-    { "inicio": 4.55, "tipo": "digitando", "titulo": "PETIÇÕES", "frase": "peticao_final_v7_AGORA_VAI", "ate": 99, "texto": "Revisando pela 4ª vez... {n}%" }
+    { "inicio": 4.55, "tipo": "digitando", "titulo": "PETIÇÕES", "frase": "peticao_final_v7_AGORA_VAI", "ate": 99, "texto": "Revisando pela 4ª vez... {n}%" },
+    { "inicio": 5.4, "tipo": "alerta", "titulo": "INTIMAÇÃO", "frase": "Nova intimação", "texto": "Sexta-feira, 18h02" },
+    { "inicio": 6.25, "tipo": "martelo", "titulo": "STJ", "frase": "Novo tema repetitivo", "ate": 100, "texto": "Refazendo a tese... {n}%" },
+    { "inicio": 7.1, "tipo": "bateria", "titulo": "CAFÉ", "frase": "Nível crítico: {n}%", "ate": 4, "texto": "Recarregar com urgência" }
   ],
   "luz": { "holograma": 1.0, "brilho": 0.55, "vidro": 0.86, "corpo": 1.0, "contorno": 0.9, "ambiente": 0.8, "grao": 1.0 },
   "obturador": 0.4

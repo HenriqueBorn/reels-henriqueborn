@@ -7,7 +7,7 @@ import {mistura, rampa} from './dados';
 
 type P3 = [number, number, number];
 export type Pessoa = {fps: number; total: number; largura: number; altura: number; corpo: P3[][]; rosto: P3[][]};
-type Card = {inicio: number; tipo: 'contador' | 'relogio' | 'digitando' | 'mensagens'; titulo: string; frase: string; texto: string; ate?: number};
+type Card = {inicio: number; tipo: 'contador' | 'relogio' | 'digitando' | 'mensagens' | 'alerta' | 'martelo' | 'bateria'; titulo: string; frase: string; texto: string; ate?: number};
 export type ConfigCiborgue = {
   cores: {azul: string; branco: string; amarelo: string; alerta: string}; obturador: number; cards: Card[];
   tempo: {varredura_inicio: number; varredura_duracao: number; saida_inicio: number; saida_duracao: number; foco: number};
@@ -87,13 +87,13 @@ const Corpo: React.FC<{p: Pessoa; q: number; c: ConfigCiborgue; malha: [number, 
 };
 
 const CardHolo: React.FC<{k: Card; c: ConfigCiborgue; t: number; foco: number}> = ({k, c, t, foco}) => {
-  const L = c.grade.largura, A = c.grade.altura, x = -L / 2 + 26, d = t - k.inicio, on = rampa(d, 0.22, 0.35), n = Math.round((k.ate ?? 0) * rampa(d, 0.3, k.tipo === 'digitando' ? 2.4 : 1.3, Easing.out(Easing.cubic)));
-  const escrito = k.tipo === 'relogio' ? (() => { const [h, m, s] = k.frase.split(':').map(Number); const r = h * 3600 + m * 60 + s - Math.max(0, d); const f = (v: number) => String(Math.floor(v)).padStart(2, '0'); return `${f(r / 3600)}:${f((r / 60) % 60)}:${f(r % 60)}`; })() : k.frase.slice(0, Math.max(0, Math.floor((d - 0.25) * (k.tipo === 'digitando' ? 17 : 34))));
-  const cor = k.tipo === 'relogio' ? c.cores.alerta : c.cores.branco, tam = k.tipo === 'relogio' ? 58 : k.tipo === 'digitando' ? 29 : 33; const cursor = Math.floor(t * 3) % 2 === 0;
-  const barra = k.tipo === 'relogio' ? 1 - 0.08 * d : (k.tipo === 'digitando' ? n / 100 : rampa(d, 0.3, 1.2)); const larg = L - 52;
+  const L = c.grade.largura, A = c.grade.altura, x = -L / 2 + 26, d = t - k.inicio, on = rampa(d, 0.22, 0.35), quente = k.tipo === 'relogio' || k.tipo === 'alerta', n = k.tipo === 'bateria' ? Math.round(mistura(68, k.ate ?? 0, rampa(d, 0.15, 0.55))) : Math.round((k.ate ?? 0) * rampa(d, 0.3, k.tipo === 'digitando' ? 2.4 : 1.3, Easing.out(Easing.cubic)));
+  const escrito = k.tipo === 'relogio' ? (() => { const [h, m, s] = k.frase.split(':').map(Number); const r = h * 3600 + m * 60 + s - Math.max(0, d); const f = (v: number) => String(Math.floor(v)).padStart(2, '0'); return `${f(r / 3600)}:${f((r / 60) % 60)}:${f(r % 60)}`; })() : k.frase.replace('{n}', String(n)).slice(0, Math.max(0, Math.floor((d - 0.25) * (k.tipo === 'digitando' ? 17 : k.inicio > 5 ? 60 : 34))));
+  const cor = quente ? c.cores.alerta : k.tipo === 'bateria' ? c.cores.amarelo : c.cores.branco, tam = k.tipo === 'relogio' ? 58 : k.tipo === 'digitando' ? 29 : k.tipo === 'alerta' ? 44 : k.tipo === 'bateria' ? 38 : k.tipo === 'martelo' ? 35 : 33; const cursor = Math.floor(t * 3) % 2 === 0;
+  const barra = k.tipo === 'relogio' ? 1 - 0.08 * d : (k.tipo === 'digitando' || k.tipo === 'bateria' || k.tipo === 'martelo' ? n / 100 : rampa(d, 0.3, 1.2)); const larg = L - 52;
   return <>
     <group position={[0, 0, 16]}>
-      <Circulo2 x={x + 8} y={A / 2 - 33} cor={k.tipo === 'relogio' ? (Math.floor(t * 4) % 2 ? c.cores.alerta : c.cores.amarelo) : c.cores.amarelo} op={on} />
+      <Circulo2 x={x + 8} y={A / 2 - 33} cor={quente ? (Math.floor(t * 4) % 2 ? c.cores.alerta : c.cores.amarelo) : c.cores.amarelo} op={on} />
       <Texto texto={k.titulo} tamanho={27} cor={c.cores.azul} pos={[x + 28, A / 2 - 33, 0]} opacidade={on} espaco={2} />
       {k.tipo === 'mensagens' ? [0, 1, 2].map((i) => <Circulo2 key={i} x={L / 2 - 70 + i * 18} y={A / 2 - 33 + 5 * Math.max(0, Math.sin(t * 8 - i * 0.9))} cor={c.cores.branco} op={on} />) : null}
       {k.tipo === 'contador' ? <group position={[L / 2 - 46, A / 2 - 38, 0]} rotation={[0, 0, -t * 3]}><Traco pontos={arco(13, 0, 4.4, 20)} cor={c.cores.branco} espessura={3.5} opacidade={on} /></group> : null}
@@ -101,7 +101,7 @@ const CardHolo: React.FC<{k: Card; c: ConfigCiborgue; t: number; foco: number}> 
     <group position={[0, 0, 40 + foco * 14]}>{escrito ? <Texto texto={escrito + (k.tipo === 'digitando' && cursor ? '|' : '')} tamanho={tam} cor={cor} pos={[x, k.tipo === 'relogio' ? 4 : 10, 0]} opacidade={on} /> : null}</group>
     <group position={[0, 0, 20]}>
       <Texto texto={k.texto.replace('{n}', String(n === 1 ? 2 : n))} tamanho={27} cor={c.cores.branco} peso={600} pos={[x, -A / 2 + 58, 0]} opacidade={on * 0.95} />
-      <Traco pontos={[[x, -A / 2 + 26, 0], [x + larg, -A / 2 + 26, 0]]} cor={c.cores.azul} espessura={5} opacidade={0.35 * on} /><Traco pontos={[[x, -A / 2 + 26, 1], [x + larg, -A / 2 + 26, 1]]} cor={k.tipo === 'relogio' ? c.cores.alerta : c.cores.amarelo} espessura={5} ate={Math.max(0, barra)} opacidade={on} />
+      <Traco pontos={[[x, -A / 2 + 26, 0], [x + larg, -A / 2 + 26, 0]]} cor={c.cores.azul} espessura={5} opacidade={0.35 * on} /><Traco pontos={[[x, -A / 2 + 26, 1], [x + larg, -A / 2 + 26, 1]]} cor={quente || k.tipo === 'bateria' ? c.cores.alerta : c.cores.amarelo} espessura={5} ate={Math.max(0, barra)} opacidade={on} />
     </group>
   </>;
 };
@@ -111,16 +111,16 @@ const Pensamentos: React.FC<{p: Pessoa; q: number; c: ConfigCiborgue; dens: bool
   const t = q / p.fps, G = c.grade, h = cabecaMacia(p, q), ref = cabecaMacia(p, 150); const dx = (h.x - ref.x) * G.acompanha_cabeca, dy = Math.max(-20, Math.min(40, (h.topo - ref.topo) * G.acompanha_cabeca));
   const org = mundo(h.topoX, h.topo + h.h * 0.12, -20), T = c.tempo;
   return <>{c.cards.map((k, i) => {
-    const d = t - k.inicio; if (d <= 0 || fecha >= 1) return null; const lado = i % 2 ? 1 : -1, lin2 = Math.floor(i / 2);
+    const d = t - k.inicio; if (d <= 0 || fecha >= 1) return null; const lugar = i % 4, lado = lugar % 2 ? 1 : -1, lin2 = Math.floor(lugar / 2); const troca = c.cards[i + 4], sai = troca ? rampa(t, troca.inicio, 0.28) : 0; if (sai >= 0.999) return null;
     const ab = rampa(d, 0.05, 0.5, Easing.out(Easing.back(1.15))) * (1 - fecha); const foco = rampa(d, 0, 0.3) * (1 - rampa(d, T.foco, 0.35));
     const casa = mundo(G.centro_x + lado * (G.largura + G.vao) / 2 + dx, G.topo + G.altura / 2 + lin2 * (G.altura + G.vao) + dy + Math.sin(t * 1.5 + i * 1.7) * 5, 0);
-    const pos = casa.map((v, j) => mistura(org[j], v, ab)) as V3, s = Math.max(0.001, ab) * (1 + foco * 0.035); const alvo: V3 = [casa[0] - lado * G.largura * 0.18, casa[1] - G.altura / 2, -10];
+    const pos = casa.map((v, j) => mistura(org[j], v, ab) - (j === 2 ? sai * 160 : 0)) as V3, s = Math.max(0.001, ab) * (1 + foco * 0.035), sy = s * Math.max(0.001, 1 - sai); const alvo: V3 = [casa[0] - lado * G.largura * 0.18, casa[1] - G.altura / 2, -10];
     const curva = Array.from({length: 26}, (_, j): V3 => { const u = j / 25, a = 1 - u; const m: V3 = [org[0] + (alvo[0] - org[0]) * 0.25, mistura(org[1], alvo[1], 0.75), -20]; return [a * a * org[0] + 2 * a * u * m[0] + u * u * alvo[0], a * a * org[1] + 2 * a * u * m[1] + u * u * alvo[1], -15]; });
-    const abaixo = c.cards[i + 2]; const liga = rampa(d, 0, 0.3, lin) * (1 - fecha), some = abaixo ? 1 - rampa(t, abaixo.inicio, 0.35) : 1, pu = (t * 0.9 + i * 0.27) % 1;
+    const abaixo = lin2 ? null : c.cards[lugar + 2]; const liga = rampa(d, 0, 0.3, lin) * (1 - fecha) * (1 - sai), some = abaixo ? 1 - rampa(t, Math.max(abaixo.inicio, k.inicio + 0.25), 0.35) : 1, pu = (t * 0.9 + i * 0.27) % 1;
     return <group key={i}>
       {dens ? null : <><Traco pontos={curva} cor={c.cores.azul} espessura={3.5} ate={liga} opacidade={0.85 * some} /><group position={curva[Math.floor(pu * 25)]}><Circulo r={6} cor={c.cores.branco} op={liga * some} /></group></>}
-      <group position={pos} rotation={[0.05, -lado * 0.17, lado * -0.012]} scale={[s, s, s]}>
-        <Vidro largura={G.largura} altura={G.altura} cor={k.tipo === 'relogio' ? c.cores.alerta : c.cores.azul} t={t + i} forca={dens ? Math.min(1, ab) : 0.8 + foco * 0.5} densidade={dens} />
+      <group position={pos} rotation={[0.05, -lado * 0.17, lado * -0.012]} scale={[s, sy, s]}>
+        <Vidro largura={G.largura} altura={G.altura} cor={k.tipo === 'relogio' || k.tipo === 'alerta' ? c.cores.alerta : k.tipo === 'bateria' ? c.cores.amarelo : c.cores.azul} t={t + i} forca={(dens ? Math.min(1, ab) : 0.8 + foco * 0.5) * (1 - sai)} densidade={dens} />
         {dens ? null : <><Cantos largura={G.largura - 14} altura={G.altura - 14} cor={c.cores.branco} k={Math.min(1, ab) * 0.6} /><CardHolo k={k} c={c} t={t} foco={foco} /></>}
       </group>
     </group>;
