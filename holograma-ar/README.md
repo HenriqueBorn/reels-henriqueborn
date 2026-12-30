@@ -83,4 +83,4 @@ Texturas da Terra: Solar System Scope (CC BY 4.0), via exemplos do three.js.
 - `src/Ciborgue.tsx`: malha facial, olho biônico, circuitos no terno e cards dos pensamentos.
 - `composicao/compor_ciborgue.py`: cards passam por trás da cabeça; celular e mão ficam na frente da malha do rosto.
 - Textos, instantes, cores e posição dos cards: `config/ciborgue.json`. Os números dos cards são ilustrativos.
-- Som: `python3 composicao/sonoplastia.py saida/IMG_4825_ciborgue.mp4 saida/IMG_4825_ciborgue_som.mp4` troca o áudio por efeitos e música sintetizados no próprio código, nos instantes de `config/ciborgue.json`.
+- Som: `python3 composicao/sonoplastia.py saida/IMG_4825_ciborgue.mp4 saida/IMG_4825_ciborgue_gangster.mp4` troca o áudio por efeitos e trap original sintetizados no próprio código, nos instantes de `config/ciborgue.json`.

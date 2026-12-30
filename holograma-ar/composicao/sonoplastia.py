@@ -5,7 +5,8 @@ uso: python3 composicao/sonoplastia.py video_sem_som_novo.mp4 saida.mp4
 import json, os, re, subprocess, sys
 import numpy as np
 from scipy.io import wavfile
-from scipy.signal import butter, fftconvolve, sosfilt
+from scipy.ndimage import minimum_filter1d
+from scipy.signal import butter, fftconvolve, resample_poly, sosfilt
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SR = 48000; rg = np.random.default_rng(7)
 C = json.load(open(R + "/config/ciborgue.json")); T = C["tempo"]
@@ -45,8 +46,8 @@ por(a + .35, tom(np.geomspace(500, 2400, len(tt(.22))), .22, .5) * env(.22, .02,
 # --- cards: sopro, clique de encaixe e uma nota por pensamento (ré menor) ---
 for i, k in enumerate(C["cards"]):
     s, p = k["inicio"], (.5 if i % 2 else -.5); por(s - .16, varrido(.42, 500, 4200) * np.sin(np.pi * tt(.42) / .42) ** 2, .17, p * .6)
-    impacto(s + .06, .5); por(s + .2, filtro(ruido(.05), 3200, "high") * env(.05, .0005, .008), .13, p)
-    sino(s + .06, [587.3, 698.5, 880.0, 1046.5][i], p, .13)
+    impacto(s + .02, .35); por(s + .2, filtro(ruido(.05), 3200, "high") * env(.05, .0005, .008), .13, p)
+    sino(s + .06, [587.3, 698.5, 880.0, 1174.7][i], p, .09)
     frase = k["frase"]
     if k["tipo"] == "mensagens":
         for j, dt in enumerate((.42, .6, .74, .86, .96)): sino(s + dt, 1318.5 * (1 + .122 * (j % 2)), p, .055, .5)  # notificações chegando
@@ -66,30 +67,66 @@ s, d = T["saida_inicio"], T["saida_duracao"]; g = np.linspace(0, 1, len(tt(d + .
 por(s - .1 + .05, varrido(d + .1, 350, 6500) * g, .34, 0, .1); por(s - .05, tom(np.geomspace(180, 1500, len(g)), d + .1, 1.2) * g, .10, 0, .1)
 impacto(s + d + .02, .85); por(s + d + .02, tom(np.geomspace(900, 70, len(tt(.45))), .45, .6) * env(.45, .003, .14), .10, 0, .4)
 
-# --- música: pulso grave no andamento dos cards, base em ré menor ---
-passo = C["cards"][1]["inicio"] - C["cards"][0]["inicio"]; fim = s + d; ini = C["cards"][0]["inicio"]; t = np.arange(N + SR * 4) / SR
-sobe = np.clip((t - .3) / 1.7, 0, 1) ** 1.5 * np.clip((fim - t) / .06, 0, 1)
-for lado, det in ((0, .997), (1, 1.003)):
-    x = sum(((t * f * det * m + rg.random()) % 1 * 2 - 1) * v for f, v in ((73.42, .5), (110, .3), (146.83, .28), (174.61, .2), (220, .12)) for m in (1, 1.004))
-    esc, cla = filtro(x, 260), filtro(x, 1300); cresce = np.clip((t - ini) / (s - ini), 0, 1); trilhas["musica"][:, lado] += (esc * (1 - cresce) + (.55 * esc + .5 * cla) * cresce) * sobe * .075
-bomba = np.ones(len(t)); k = 0
-while ini + k * passo / 2 < s:
-    b = ini + k * passo / 2
-    if k % 2 == 0:
-        f = 48 + 70 * np.exp(-tt(.4) / .03); por(b, np.tanh(tom(f, .4) * env(.4, .002, .13) * 1.6), .26, 0, .03, "musica"); j = int(b * SR); u = tt(passo); bomba[j:j + len(u)] *= 1 - .5 * np.exp(-u / .13)
-    por(b, filtro(((tt(.2) * [73.42, 73.42, 87.31, 73.42, 110, 87.31, 73.42, 65.41][k % 8]) % 1) * 2 - 1, 380 + 60 * k) * env(.2, .004, .08), .13, 0, .05, "musica")
-    por(b + passo / 4, filtro(ruido(.04), 7000, "high") * env(.04, .001, .012), .03, .25 * (-1) ** k, .15, "musica"); k += 1
-trilhas["musica"] *= bomba[:, None]
+# --- música: trap sombrio original em ré menor; cada card cai em um tempo forte (141 BPM, meio tempo) ---
+passo = C["cards"][1]["inicio"] - C["cards"][0]["inicio"]; ini = C["cards"][0]["inicio"]; s16 = passo / 8; t = np.arange(N + SR * 4) / SR; M = "musica"; final = s + d + .02
+nota = lambda n: 440 * 2 ** ((n - 69) / 12)                                                  # número MIDI -> Hz
+serra = lambda f, d: ((tt(d) * f + rg.random()) % 1) * 2 - 1
+def grave(b, n, dur, g=.40, ate=None):
+    """808: seno longo com ataque de bumbo e saturação, para também soar em caixa pequena."""
+    q = tt(dur); f = nota(n) * (1 + 2.6 * np.exp(-q / .018)); f = f if ate is None else f * (nota(ate) / nota(n)) ** np.clip((q - dur * .55) / (dur * .3), 0, 1)
+    x = np.tanh(tom(f, dur) * 3.4 * np.exp(-q / 1.1)); x = filtro(x + .45 * np.tanh(filtro(x, 160, "high") * 4), 3400); por(b, x * np.minimum(1, q / .002) * np.clip((dur - q) / .03, 0, 1), g, 0, .02, M)
+def metal(b, notas, dur, g=.3):
+    """Metais em uníssono desafinado, com o filtro abrindo no ataque."""
+    for pan, det in ((-.7, .994), (0, 1.0), (.7, 1.006)):
+        x = sum(serra(nota(n) * det * w, dur) for n in notas for w in (1, 1.003)); q = tt(dur); ab = np.exp(-q / (dur * .3)); x = filtro(x, 420) * (1 - ab) + filtro(x, 5200) * ab
+        por(b, np.tanh(x * .8) * np.minimum(1, q / .012) * np.exp(-q / (dur * .5)) * np.clip((dur - q) / .05, 0, 1), g, pan, .35, M)
+def piano(b, n, g=.2, pan=0.0):
+    q = tt(1.5); x = sum(np.sin(2 * np.pi * nota(n) * h * (1 + .0004 * h * h) * q) * np.exp(-q * (1.8 + h * 1.3)) / h ** 1.25 for h in range(1, 9)); por(b, x * np.minimum(1, q / .002) * np.clip((1.5 - q) / .1, 0, 1) + filtro(ruido(1.5), 1800) * np.exp(-q / .006) * .15, g, pan, .6, M)
+def caixa(b, g=.72):
+    q = tt(.3); por(b, np.tanh(tom(185 + 120 * np.exp(-q / .012), .3) * np.exp(-q / .06) * 1.6) * .6 + filtro(ruido(.3), 1400, "high") * np.exp(-q / .075) * .55, g, 0, .3, M); por(b, filtro(ruido(.2), 3500, 'high') * np.exp(-tt(.2) / .05), g * .55, 0, .3, M)
+    for a_ in (0, .011, .023): por(b + a_, filtro(ruido(.16), [900, 5200], "band") * np.exp(-tt(.16) / (.01 if a_ < .02 else .06)), g * .55, .25 * (-1) ** int(a_ * 100), .4, M)
+def chimbal(b, g=.09, aberto=False): e = .13 if aberto else .022; por(b, filtro(ruido(e * 4), 7500, "high", 4) * np.exp(-tt(e * 4) / e), g * 3.2, .2, .05, M)
 
-# --- sala, mixagem e nível de entrega (-14 LUFS, pico -1 dBTP) ---
+# introdução: piano solto, coro grave e rufo até a batida cair
+for q, n in ((0, 62), (3, 65), (6, 63), (9, 62), (12, 57)): piano(a + .1 + q * s16, n, .24, -.2); piano(a + .1 + q * s16, n - 12, .16, .2)
+metal(a, (26, 38), 1.5, .22)
+for q in range(10): caixa(ini - .1 - (10 - q) * s16 / 2, .05 + .02 * q)
+por(ini - .75, varrido(.68, 400, 7000) * np.linspace(0, 1, len(tt(.68))) ** 2, .3, 0, .2, M)
+# batida
+melodia = [(0, 74), (3, 69), (6, 75), (8, 74), (11, 70), (14, 69)]; base = [[(0, 38, 5, None), (6, 38, 3, None), (10, 41, 6, 39)], [(0, 34, 7, None), (7, 34, 3, None), (10, 33, 6, 38)]]; b = 0
+while ini + b * 16 * s16 < s:
+    o = ini + b * 16 * s16; vai = lambda q: o + q * s16 < s - .05
+    for q, n, dur, ate in base[b % 2]:
+        if vai(q): grave(o + q * s16, n, min(dur * s16, s - o - q * s16), ate=ate)
+    if vai(8): caixa(o + 8 * s16)
+    for q, n in melodia:
+        if vai(q): piano(o + q * s16, n, .22, -.3 + .1 * (q % 7)); piano(o + q * s16, n - 12, .13, .25)
+    for q in range(16):
+        if not vai(q): continue
+        if q in ((7, 14, 15) if b % 2 == 0 else (5, 13, 15)):
+            for r in range(3): chimbal(o + (q + r / 3) * s16, .06 + .025 * r)
+        elif q % 2 == 0: chimbal(o + q * s16, .10 if q % 4 == 0 else .075, q == 10)
+    b += 1
+for i, k in enumerate(C["cards"]): metal(k["inicio"], [(26, 38, 50, 57), (26, 38, 53, 58), (22, 34, 50, 58), (21, 33, 49, 57)][i], .8, .3)
+metal(ini + 4 * passo, (26, 38, 50, 57), 1.2, .2); metal(ini + 6 * passo, (22, 34, 50, 58), .9, .24)
+# silêncio na sucção e pancada final, com o grave despencando
+trilhas[M] *= np.where(t < s, 1, np.clip(1 - (t - s) / .04, 0, 1))[:, None]
+grave(final, 38, min(.6, DUR - final), .8, 26); metal(final, (26, 38, 45, 50), .6, .42); caixa(final, .45)
+trilhas[M] += filtro((rg.random(len(t)) > .99985) * rg.normal(0, 1, len(t)), [900, 6000], "band")[:, None] * .25 * (t < s)[:, None]  # chiado de vinil
+
+# --- sala, mixagem e nível de entrega (-12 LUFS, pico -1 dBTP) ---
 d = 1.5; ir = np.stack([filtro(filtro(ruido(d), 5500), 250, "high") * np.exp(-tt(d) / .32) for _ in range(2)], 1); ir /= np.sqrt((ir ** 2).sum(0))
 eco = np.stack([fftconvolve(trilhas["eco"][:, c], ir[:, c])[: len(t)] for c in (0, 1)], 1)
 # o grave cede espaço: no celular só se ouve acima de uns 250 Hz
-mus = trilhas["musica"]; mus = np.stack([mus[:, c] - .45 * filtro(mus[:, c], 130) for c in (0, 1)], 1)
-m = (mus + trilhas["efeitos"] * 2.1 + eco * 1.1)[:N]; m = np.stack([filtro(m[:, c], 28, "high") for c in (0, 1)], 1); m = np.tanh(m / np.abs(m).max() * 2.0)
-m[-int(.12 * SR):] *= np.linspace(1, 0, int(.12 * SR))[:, None]; bruto = R + "/trabalho/ciborgue/som.wav"; wavfile.write(bruto, SR, (m * .8).astype(np.float32))
+mus = np.stack([trilhas["musica"][:, c] - .2 * filtro(trilhas["musica"][:, c], 90) for c in (0, 1)], 1)
+m = (mus + trilhas["efeitos"] * 1.9 + eco * .6)[:N]; m = np.stack([filtro(m[:, c], 28, "high") for c in (0, 1)], 1); m += .9 * np.stack([filtro(m[:, c], 2200, "high") for c in (0, 1)], 1); m /= np.sqrt((m ** 2).mean())  # brilho
+def master(x, g):
+    """Saturação suave e limitador com antecipação, medido em 4x para segurar o pico real."""
+    x = np.tanh(x * g) ; x4 = resample_poly(x, 4, 1, axis=0); pico = np.abs(x4).max(1)[: len(x) * 4].reshape(-1, 4).max(1)
+    r = minimum_filter1d(np.minimum(1, .80 / (pico + 1e-9)), 289); r = np.convolve(np.pad(r, 72, "edge"), np.hanning(145) / np.hanning(145).sum(), "valid"); return x * r[:, None]
+m[-int(.12 * SR):] *= np.linspace(1, 0, int(.12 * SR))[:, None]; bruto = R + "/trabalho/ciborgue/som.wav"; 
 medir = lambda f, fl="": (lambda o: (float(re.findall(r"I:\s+(-?[\d.]+) LUFS", o)[-1]), float(re.findall(r"Peak:\s+(-?[\d.]+) dBFS", o)[-1])))(subprocess.run(["ffmpeg", "-hide_banner", "-i", f, "-map", "0:a", "-af", fl + "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr)
-ganho = 0.0; corr = lambda g: f"volume={g:.2f}dB,aresample=192000,alimiter=limit=0.84:attack=2:release=60:level=false,aresample=48000,"
-for _ in range(4): ganho += -14 - medir(bruto, corr(ganho))[0]
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", sys.argv[1], "-i", bruto, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", corr(ganho).rstrip(","), "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", sys.argv[2]], check=True)
-print("LUFS, pico dBTP:", medir(sys.argv[2]), "| no celular (acima de 250 Hz):", medir(sys.argv[2], "highpass=f=250,highpass=f=250,"))
+g = .3
+for _ in range(7): wavfile.write(bruto, SR, master(m, g).astype(np.float32)); g *= 10 ** ((-12 - medir(bruto)[0]) / 20)
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", sys.argv[1], "-i", bruto, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", sys.argv[2]], check=True)
+print("LUFS, pico dBTP:", medir(sys.argv[2]), "| no celular (acima de 250 Hz):", medir(sys.argv[2], "highpass=f=250,highpass=f=250,"), "| ganho", round(g, 2))
