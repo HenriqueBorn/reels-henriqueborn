@@ -3,6 +3,8 @@ import configPadrao from '../config/holograma.json';
 import {Holograma, PropsHolograma} from './Holograma';
 import type {Movimento} from './dados';
 import configMundo from '../config/mundo.json';
+import configCiborgue from '../config/ciborgue.json';
+import {Ciborgue, PropsCiborgue} from './Ciborgue';
 import {instantes} from './fisica';
 import {Mao3D, Mundo, PropsMundo} from './Mundo';
 
@@ -20,6 +22,12 @@ export const Raiz: React.FC = () => (<>
     calculateMetadata={async ({props}) => {
       const mao: Mao3D = await (await fetch(staticFile('mao3d.json'))).json();
       return {props: {...props, mao}, durationInFrames: instantes(mao, props.config, props.fino).length, fps: mao.fps, width: mao.largura, height: mao.altura};
+    }}
+  />
+  <Composition id="Ciborgue" component={Ciborgue} width={1080} height={1920} fps={30} durationInFrames={276} defaultProps={{config: configCiborgue as unknown as PropsCiborgue['config'], pessoa: null, malha: [], amostras: 1, passe: 'luz'} as PropsCiborgue}
+    calculateMetadata={async ({props}) => {
+      const [pessoa, malha] = await Promise.all(['pessoa', 'malha_rosto'].map(async (n) => (await fetch(staticFile(`${n}.json`))).json()));
+      return {props: {...props, pessoa, malha}, fps: pessoa.fps * props.amostras, durationInFrames: pessoa.total * props.amostras};
     }}
   />
 </>);

@@ -71,3 +71,15 @@ Tudo em `config/mundo.json`:
 O globo fica sempre na frente da mão: dedos que passem por cima dele não são recortados.
 
 Texturas da Terra: Solar System Scope (CC BY 4.0), via exemplos do three.js.
+
+## Ciborgue advogado (IMG_4825)
+
+```bash
+./produzir_ciborgue.sh /caminho/IMG_4825.mov previa   # metade do tamanho
+./produzir_ciborgue.sh /caminho/IMG_4825.mov final saida/IMG_4825_ciborgue.mp4
+```
+
+- `rastreamento/pessoa.py`: 478 pontos do rosto, 33 do corpo e recorte da pessoa (MediaPipe) → `public/pessoa.json`.
+- `src/Ciborgue.tsx`: malha facial, olho biônico, circuitos no terno e cards dos pensamentos.
+- `composicao/compor_ciborgue.py`: cards passam por trás da cabeça; celular e mão ficam na frente da malha do rosto.
+- Textos, instantes, cores e posição dos cards: `config/ciborgue.json`. Os números dos cards são ilustrativos.
