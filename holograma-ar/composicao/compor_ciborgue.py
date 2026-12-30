@@ -13,13 +13,29 @@ def media(p, i, S):
         im = cv2.imread(G["seq"][p][i * S + k]); im = im if im.shape[0] == G["H"] else cv2.resize(im, (G["W"], G["H"])); ac = ac + lin(im)
     return ac / S
 
+def escurecer(P, m, cen, hc, X):
+    """Noite no escritório: fundo mais fechado que a pessoa, sombras frias e vinheta em volta dela."""
+    H, W = m.shape; a = cv2.GaussianBlur(m, (0, 0), max(1, hc * .05))[..., None]; y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+    v = np.clip(np.hypot((x - cen[0]) / (W * .95), (y - cen[1] - H * .08) / (H * .72)), 0, 1)[..., None] ** 2 * X["vinheta"]
+    led = np.clip((P[..., 2] - P[..., 0] - .22) / .25, 0, 1) * np.clip((P[..., 1] - .42) / .2, 0, 1); led = cv2.GaussianBlur(led, (0, 0), max(1, H / 640))[..., None]  # fitas de LED seguem acesas
+    q = np.power(np.maximum(P, 0), X["contraste"]) * (X["fundo"] * (1 - a) * (1 - v) * (1 + X["leds"] * led) + X["pessoa"] * a); l = (q * np.float32([.0722, .7152, .2126])).sum(2, keepdims=True)
+    q = l + (q - l) * X["saturacao"]; frio = np.exp(-l * 9); return np.maximum(q * (1 + frio * np.float32([.16, .02, -.10])), 0).astype(np.float32)
+
 def quadro(i):
     e, H, W, S, c = G["e"], G["H"], G["W"], G["S"], G["cfg"]; K, T = c["luz"], c["tempo"]; t = i / c["fps"]
     im = cv2.imread(G["arqs"][i]); im = cv2.resize(im, (W, H), interpolation=cv2.INTER_AREA) if e != 1 else im; dest = f'{G["saida"]}/{i:04d}.png'
     L, C = media("luz", i, S) * K["holograma"], media("corpo", i, S) * K["corpo"]; D = media("densidade", i, 1)[..., :1] * K["vidro"]
-    if max(L.max(), C.max(), D.max()) < 1e-4: cv2.imwrite(dest, im, [cv2.IMWRITE_PNG_COMPRESSION, 1]); return 0
     P = lin(im); m = cv2.resize(cv2.imread(f'{T0}/mascara/{os.path.basename(G["arqs"][i])}'), (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
     B = np.float32(G["pes"]["corpo"][i])[:, :2] * e; F = np.float32(G["pes"]["rosto"][i])[:, :2] * e; hc = float(np.linalg.norm(F[10] - F[152])); cen = (F[10] + F[152]) / 2
+    # couro marrom da cadeira não é pessoa: tons quentes só valem no tronco, nas mãos e na cabeça
+    pode = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(pode, cv2.convexHull(np.int32(np.vstack([B[[11, 12]], B[[23, 24]]]))), 255); cv2.circle(pode, tuple(np.int32(cen)), int(hc * 1.1), 255, -1)
+    for a_, b_ in ((15, 19), (16, 20)): cv2.line(pode, tuple(np.int32(B[a_] + (B[a_] - B[b_]) * .3)), tuple(np.int32(B[b_] + (B[b_] - B[a_]) * .6)), 255, max(2, int(hc * .95)))
+    ib = cv2.GaussianBlur(im, (0, 0), 2.5 * e).astype(np.float32); quente = np.clip((ib[..., 2] - ib[..., 0] - 14) / 14, 0, 1) * (pode == 0)
+    quente = cv2.dilate(cv2.morphologyEx(quente, cv2.MORPH_OPEN, np.ones((int(9 * e) | 1,) * 2)), np.ones((int(7 * e) | 1,) * 2)); m[..., 0] *= 1 - cv2.GaussianBlur(quente, (0, 0), 1.5 * e)
+    # furos do recorte na camisa: o miolo do tronco é sempre pessoa
+    tr = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(tr, cv2.convexHull(np.int32(np.vstack([B[[11, 12]], B[[23, 24]]]))), 255); tr = cv2.erode(tr, np.ones((3, 3), np.uint8), iterations=max(1, int(hc * .07)), borderValue=0)
+    m[..., 0] = np.maximum(m[..., 0], cv2.GaussianBlur(tr, (0, 0), max(1, hc * .025)).astype(np.float32) / 255)
+    P = escurecer(P, m[..., 0], cen, hc, c["escuro"])
     # só o que está perto do esqueleto conta como pessoa (tira pedaços de cadeira)
     z = np.zeros((H, W), np.uint8)
     for a, b, g in ((11, 12, .9), (11, 13, .72), (13, 15, .8), (12, 14, .72), (14, 16, .72), (11, 23, 1.05), (12, 24, 1.05), (23, 24, 1.05), (23, 25, 1.5), (24, 26, 1.5), (25, 27, 1.2), (26, 28, 1.2)): cv2.line(z, tuple(np.int32(B[a])), tuple(np.int32(B[b])), 255, max(2, int(g * hc)))
@@ -54,8 +70,8 @@ def quadro(i):
         linha = np.exp(-((yy - ys) / (2.4 * e)) ** 2) + .28 * np.exp(-((yy - ys) / (16 * e)) ** 2); grade = (np.sin(yy / e * 1.05) * .5 + .5) * rastro
         out += ((linha * 1.5 + grade * .16) * a[..., 0])[..., None] * np.float32([1., .75, .35]) * vida
     f = np.clip(np.abs(out - P).max(2, keepdims=True) * 14, 0, 1); rg = np.random.default_rng(i)
-    x = srgb(out) * 255 + (rg.normal(0, 1.2 * K["grao"], (H, W, 1)) + rg.random((H, W, 1)) - .5) * f
-    cv2.imwrite(dest, np.where(np.abs(out - P) < 2e-5, im, np.clip(np.round(x), 0, 255)).astype(np.uint8), [cv2.IMWRITE_PNG_COMPRESSION, 1]); return 1
+    x = srgb(out) * 255 + (rg.normal(0, 1.2 * K["grao"], (H, W, 1)) + rg.random((H, W, 1)) - .5) * np.maximum(f, .6)
+    cv2.imwrite(dest, np.clip(np.round(x), 0, 255).astype(np.uint8), [cv2.IMWRITE_PNG_COMPRESSION, 1]); return 1
 
 def principal():
     ap = argparse.ArgumentParser(); ap.add_argument("video"); ap.add_argument("saida"); ap.add_argument("--escala", type=float, default=1.0); ap.add_argument("--amostras", type=int, default=1); a = ap.parse_args()
@@ -64,6 +80,6 @@ def principal():
         if len(seq[p]) != len(arqs) * S: raise SystemExit(f"{p}: {len(seq[p])} quadros, esperados {len(arqs) * S}")
     q = f"{T0}/final_{a.escala}"; os.makedirs(q, exist_ok=True); h = cfg["cores"]["vidro"].lstrip("#"); tinta = lin(np.uint8([[[int(h[k:k+2], 16) for k in (4, 2, 0)]]]))[0, 0]
     with ProcessPoolExecutor(4, initializer=preparar, initargs=(dict(e=a.escala, H=int(pes["altura"] * a.escala), W=int(pes["largura"] * a.escala), S=a.amostras, cfg=cfg, pes=pes, arqs=arqs, seq=seq, saida=q, tinta=tinta),)) as ex: r = list(ex.map(quadro, range(len(arqs)), chunksize=4))
-    print(f"compostos: {sum(r)} com efeito, {len(r) - sum(r)} intactos")
+    print(f"compostos: {len(r)} quadros")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(cfg["fps"]), "-i", q + "/%04d.png", "-i", a.video, "-map", "0:v", "-map", "1:a:0?", "-c:a", "copy", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium" if a.escala == 1 else "fast", "-crf", "16", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-movflags", "+faststart", a.saida], check=True); print("pronto:", a.saida)
 if __name__ == "__main__": principal()
