@@ -85,3 +85,12 @@ Texturas da Terra: Solar System Scope (CC BY 4.0), via exemplos do three.js.
 - Textos, instantes, cores e posição dos cards: `config/ciborgue.json`. Os números dos cards são ilustrativos.
 - Som: `python3 composicao/sonoplastia.py saida/IMG_4825_ciborgue.mp4 saida/IMG_4825_ciborgue_v2.mp4` troca o áudio por efeitos e trap original sintetizados no próprio código, nos instantes de `config/ciborgue.json`.
 - Clima escuro: bloco `escuro` em `config/ciborgue.json` (exposição do fundo e da pessoa, contraste, saturação, vinheta e fitas de LED). Só a filmagem escurece; os hologramas não.
+
+# Caneta: da Bic à Montblanc
+
+`./produzir_caneta.sh previa` ou `./produzir_caneta.sh final saida/caneta_bic_montblanc.mp4`. Não precisa de gravação: as canetas são modeladas em 3D por código.
+
+- `config/caneta.json`: todos os textos e os instantes de cada peça e etapa.
+- `src/canetas3d.tsx`: modelos das duas canetas e materiais. `src/Caneta.tsx`: câmera, montagem e letras.
+- `composicao/sonoplastia_caneta.py`: som sintetizado, sincronizado pelos mesmos instantes.
+- O final junta 4 subamostras por quadro em luz linear (borrão de movimento). Na nuvem leva cerca de 20 minutos.

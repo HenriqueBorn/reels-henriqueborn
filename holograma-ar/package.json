@@ -6,7 +6,9 @@
     "tipos": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/bodoni-moda": "6.0.2",
     "@fontsource/chakra-petch": "6.0.1",
+    "@fontsource/gochi-hand": "6.0.0",
     "@react-three/fiber": "9.8.2",
     "@remotion/cli": "4.0.552",
     "@remotion/three": "4.0.552",
