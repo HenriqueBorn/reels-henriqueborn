@@ -1,6 +1,6 @@
 {
   "_uso": "Instantes em segundos. 'pecas' é a desmontagem da Bic; 'etapas' é a remontagem da Montblanc.",
-  "fps": 30, "duracao": 16.8, "obturador": 0.5,
+  "fps": 30, "duracao": 16.8, "obturador": 0.35,
   "abertura": [{ "t": 0.1, "texto": "Uma Bic escreve." }, { "t": 0.75, "texto": "Uma Montblanc também." }],
   "tituloBic": [{ "t": 1.75, "ate": 4.3, "texto": "Então, o que muda?" }, { "t": 4.4, "ate": 99, "texto": "Aqui, cada peça existe pra funcionar." }],
   "tituloMont": "Aqui, cada peça existe pra significar.",

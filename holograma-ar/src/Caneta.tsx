@@ -90,15 +90,18 @@ export const Caneta: React.FC<PropsCaneta> = ({amostras}) => {
   const R = C.final, rotulos = (mont: boolean) => C.pecas.map((k) => { const id = k.id as Id, [x, y] = pr([...(mont ? ROTULO_MONT : ROTULO)[id], 0] as V3); return mont ? <Serif key={id} texto={k.nomeMont} t={t} ini={W.t} fim={E[0]} tam={50} x={x} y={y} larg={300} cor={OURO} it /> : <div key={id}><Mao texto={k.nome} t={t} ini={k.t + 0.12} tam={60} x={x} y={y} larg={320} vel={0.18} /><Mao texto={k.nota} t={t} ini={k.t + 0.26} tam={42} x={x} y={y + 56} larg={320} vel={0.2} /></div>; });
   return <AbsoluteFill style={{backgroundColor: '#070708', overflow: 'hidden'}}>
     <Noite />
-    {t < W.t + W.dur ? <AbsoluteFill style={{clipPath: `inset(${ly}px 0 0 0)`}}><Papel />
+    {t < W.t + W.dur ? <AbsoluteFill key={`papel${f}`} style={{clipPath: `inset(${ly}px 0 0 0)`, willChange: 'transform'}}><Papel />
       {C.abertura.map((a, i) => <Mao key={i} texto={a.texto} t={t} ini={a.t} fim={C.tituloBic[0].t} tam={92} x={540} y={236 + i * 100} vel={0.45} />)}
       {C.tituloBic.map((a, i) => <Mao key={i} texto={a.texto} t={t} ini={a.t} fim={a.ate} tam={i ? 78 : 96} x={560} y={i ? 226 : 250} larg={820} vel={0.4} />)}{rotulos(false)}</AbsoluteFill> : null}
-    {t >= W.t && t < E[0] ? <AbsoluteFill style={{clipPath: `inset(0 0 ${1920 - ly}px 0)`}}><Serif texto={C.tituloMont} t={t} ini={W.t} fim={E[0]} tam={76} y={226} larg={860} />{rotulos(true)}</AbsoluteFill> : null}
+    {t >= W.t && t < E[0] ? <AbsoluteFill key={`noite${f}`} style={{clipPath: `inset(0 0 ${1920 - ly}px 0)`, willChange: 'transform'}}><Serif texto={C.tituloMont} t={t} ini={W.t} fim={E[0]} tam={76} y={226} larg={860} />{rotulos(true)}</AbsoluteFill> : null}
     {fim ? <AbsoluteFill style={{clipPath: `inset(0 ${1080 - divisa(t)}px 0 0)`}}><Papel /></AbsoluteFill> : null}
     <ThreeCanvas width={width} height={height} shadows={{type: THREE.VSMShadowMap}} gl={{antialias: true, alpha: true, preserveDrawingBuffer: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1}} camera={{fov: FOV, near: 0.5, far: 400}} style={{position: 'absolute'}}><Cena t={t} yc={yc} /></ThreeCanvas>
+    {/* chave por quadro: remonta a camada de letras, senão o Chromium às vezes deixa restos do texto anterior */}
+    <AbsoluteFill key={`letras${f}`} style={{willChange: 'transform'}}>
     {t >= W.t && t < W.t + W.dur ? <><div style={{position: 'absolute', left: 0, right: 0, top: ly - 130, height: 260, background: `linear-gradient(180deg, transparent, ${OURO}66 48%, #fff6dc88 50%, ${OURO}55 52%, transparent)`, mixBlendMode: 'screen'}} /><div style={{position: 'absolute', left: 0, right: 0, top: ly - 3, height: 6, background: '#fff3d0', boxShadow: `0 0 24px 6px ${OURO}`}} /></> : null}
     {t >= E[0] && t < F ? <div style={{position: 'absolute', inset: '0 0 auto 0', height: 610, opacity: rampa(t, E[0], 0.3), background: 'linear-gradient(180deg, #0b0b0c 0%, #0b0b0c 82%, transparent)'}} /> : null}
     {C.etapas.map((e, i) => { const a = C.etapas[i + 1]?.t ?? F; return <div key={i}><Serif texto={`${i + 1} de 5`} t={t} ini={e.t + 0.08} fim={a} tam={40} y={214} cor={OURO} it /><Serif texto={e.palavra} t={t} ini={e.t + 0.1} fim={a} tam={168} y={250} /><Serif texto={e.nota} t={t} ini={e.t + 0.2} fim={a} tam={52} y={446} cor="#d9cfbd" /></div>; })}
     {fim ? <><Mao texto={R.bic} t={t} ini={F + 0.35} fim={R.t2} tam={88} x={275} y={270} larg={440} vel={0.3} /><Serif texto={R.mont} t={t} ini={F + 0.75} fim={R.t2} tam={80} x={810} y={262} larg={460} /><Mao texto={R.bic2} t={t} ini={R.t2} tam={74} x={262} y={268} larg={340} vel={0.35} /><Serif texto={R.mont2} t={t} ini={R.t2 + 0.5} tam={64} x={770} y={262} larg={610} /></> : null}
+    </AbsoluteFill>
   </AbsoluteFill>;
 };
