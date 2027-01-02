@@ -39,6 +39,6 @@ export const Caneta: React.FC = () => {
     {C.etapas.map((e, i) => { const a = C.etapas[i + 1]?.t ?? F; return <div key={i}><Serif texto={`${i + 1} de 5`} t={t} ini={e.t + 0.08} fim={a} tam={40} y={214} cor={OURO} it /><Serif texto={e.palavra} t={t} ini={e.t + 0.1} fim={a} tam={168} y={250} /><Serif texto={e.nota} t={t} ini={e.t + 0.2} fim={a} tam={52} y={446} cor="#e2d9c8" /></div>; })}
     {fim ? <AbsoluteFill style={{clipPath: `inset(0 ${1080 - dx}px 0 0)`}}><AbsoluteFill style={{translate: `${-540 * (1 - rampa(t, F, 0.6, vaivem)) - 40 * g}px 0`, isolation: 'isolate'}}><Foto mundo="papel" f={f} />
       <Mao texto={R.bic} t={t} ini={F + 0.35} fim={R.t2} tam={96} x={285} base={pauta(-12)} larg={380} vel={0.3} /><Mao texto={R.bic2} t={t} ini={R.t2} tam={80} x={285} base={pauta(-12)} larg={360} vel={0.35} /></AbsoluteFill><div style={{position: 'absolute', top: 0, bottom: 0, left: dx - 26, width: 26, background: 'linear-gradient(90deg, transparent, rgba(20,24,50,.16))'}} /></AbsoluteFill> : null}
-    {fim ? <><Serif texto={R.mont} t={t} ini={F + 0.75} fim={R.t2} tam={84} x={810} y={258} larg={460} /><Serif texto={R.mont2} t={t} ini={R.t2 + 0.5} tam={66} x={770} y={272} larg={610} /></> : null}
+    {fim ? <><Serif texto={R.mont} t={t} ini={F + 0.75} fim={R.t2} tam={84} x={810} y={258} larg={460} /><Serif texto={R.mont2} t={t} ini={R.t2 + 0.5} tam={58} x={770} y={272} larg={610} /></> : null}
   </AbsoluteFill>;
 };

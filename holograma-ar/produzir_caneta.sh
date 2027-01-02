@@ -7,10 +7,13 @@ cd "$(dirname "$0")"; t=trabalho/caneta; saida=${1:-saida/caneta_bic_montblanc.m
 npx esbuild src/exportar-caneta.tsx --bundle --platform=node --format=cjs --jsx=automatic --outfile=$t/exportar.cjs --log-level=error; node $t/exportar.cjs
 [ -f $t/texturas/papel_cor.png ] || python3 blender/texturas.py $t/texturas
 for m in papel noite; do "$PY" -W ignore blender/caneta.py $m public/caneta/$m 0 503 "${AMOSTRAS:-32}" "${ESCALA:-67}"; done
-rm -rf $t/pacote $t/quadros; mkdir -p $t/quadros
+rm -rf $t/pacote $t/quadros $t/quadros_b; mkdir -p $t/quadros $t/quadros_b
 npx remotion bundle --out-dir $t/pacote --log=error >/dev/null
-npx remotion render $t/pacote Caneta $t/quadros --sequence --image-format=jpeg --jpeg-quality=97 --image-sequence-pattern='[frame].[ext]' --log=error --concurrency=4 >/dev/null
+# dois renders com divisão diferente entre abas: o teste compara os dois
+for par in quadros:4 quadros_b:3; do
+  npx remotion render $t/pacote Caneta $t/${par%:*} --sequence --image-format=jpeg --jpeg-quality=97 --image-sequence-pattern='[frame].[ext]' --log=error --concurrency=${par#*:} >/dev/null
+done
 python3 testes/conferir_caneta.py
 # grão de filme leve: une a imagem e evita faixas no escuro
-ffmpeg -v error -y -framerate 30 -start_number 0 -i $t/quadros/%03d.jpeg -vf "noise=alls=5:allf=t,scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -preset slow -crf 16 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart $t/mudo.mp4
+ffmpeg -v error -y -framerate 30 -start_number 0 -i $t/quadros/%03d.jpeg -vf "noise=alls=3:allf=t,scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -preset slow -crf 19 -maxrate 18M -bufsize 30M -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart $t/mudo.mp4
 python3 composicao/sonoplastia_caneta.py $t/mudo.mp4 "$saida"
