@@ -92,5 +92,5 @@ Texturas da Terra: Solar System Scope (CC BY 4.0), via exemplos do three.js.
 
 - `config/caneta.json`: todos os textos e os instantes de cada peça e etapa. Mudar só texto não exige renderizar de novo no Blender; mudar tempo exige apagar `public/caneta`.
 - `src/canetas3d.tsx`: formas das duas canetas. `src/movimento-caneta.ts`: trajetória das peças e da câmera.
-- `blender/caneta.py`: materiais, luz e câmera. `blender/texturas.py`: papel pautado e couro.
+- `blender/caneta.py`: materiais, luz e câmera. `blender/texturas.py`: papel pautado.
 - `src/Caneta.tsx`: junta as imagens com as letras. `composicao/sonoplastia_caneta.py`: som sintetizado nos mesmos instantes.

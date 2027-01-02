@@ -40,7 +40,7 @@ def encaixe(t, g=.5):
     """Encaixe pesado e justo: baque abafado com um fio de metal."""
     q = tt(.35); por(t, (tom(150 + 130 * np.exp(-q / .01), .35) * np.exp(-q / .05) + filtro(ruido(.35), [900, 3800], "band") * np.exp(-q / .006) * .7) * 1.0, g, 0, .25); brilho(t, 93, g * .07)
 
-W, E, F, K = C["varredura"], [e["t"] for e in C["etapas"]], C["final"], C["clique"]; s8 = .25
+W, E, F, K = C["varredura"], [e["t"] for e in C["etapas"]], C["final"], C["clique"]; DE = E[1] - E[0]; s8 = DE / 8
 # --- papel: caneta rabiscando os títulos e peças estalando ---
 for i, t in enumerate(.02 + .6 * (1 - np.sqrt(1 - np.linspace(0, .96, 9)))):                                     # a Bic entra rolando: as seis faces batem no papel, cada vez mais devagar
     q = tt(.06); por(t, filtro(ruido(.06), [500, 3800], "band") * np.exp(-q / .007) + .5 * tom(390, .06) * np.exp(-q / .012), .2 * (1 - i / 14), .5 - i * .06, .05)
@@ -56,14 +56,14 @@ q = tt(W["dur"]); por(W["t"], (varrido(W["dur"], 5200, 500) * .6 + tom(np.geomsp
 for v in V.values(): v[:int((W['t'] - .75) * SR)] *= 2.9; v[int((W['t'] - .75) * SR):int(W['t'] * SR)] *= np.linspace(2.9, 1, int(W['t'] * SR) - int((W['t'] - .75) * SR))[:, None]  # papel mais alto, para abrir bem no celular
 grave(W["t"], 33, .55, 1.5); cama(W["t"], (45, 52, 57, 60), E[0] - W["t"] + .2, .045)
 for i, n in enumerate((81, 84, 88, 91, 93, 96)): brilho(W["t"] + .1 + i * .13, n, .035, -.6 + .24 * i)
-# --- cinco etapas, uma por segundo (120 BPM): acorde, grave e o som próprio de cada peça ---
+# --- cinco etapas, cada uma com oito pulsos: acorde, grave e o som próprio de cada peça ---
 acordes = [(45, 57, 60, 64, 71), (41, 57, 60, 65, 72), (48, 55, 64, 67, 74), (43, 59, 62, 67, 74), (45, 57, 64, 69, 76)]
 for i, (t, ac) in enumerate(zip(E, acordes)):
-    por(t - .28, varrido(.5, 400, 3200) * np.sin(np.pi * tt(.5) / .5) ** 2, .11, (-.4) ** (i % 2), .3); grave(t, ac[0] - 12, .62, .95); cama(t, ac[:4], 1.1, .05)
+    por(t - .28, varrido(.5, 400, 3200) * np.sin(np.pi * tt(.5) / .5) ** 2, .11, (-.4) ** (i % 2), .3); grave(t, ac[0] - 12, .62, .95); grave(t + 4 * s8, ac[0] - 12, .3, .6); cama(t, ac[:4], DE + .1, .05)
     for j, n in enumerate(ac): piano(t + j * .012, n, .15, -.4 + .2 * j)
-    for j in range(4):
+    for j in range(8):
         o = t + j * s8; por(o, filtro(ruido(.05), 7500, "high", 4) * np.exp(-tt(.05) / .012), .07 if j % 2 else .045, .25, .1)
-        if j: piano(o, ac[1 + (j * 2) % 4] + 12, .07, .3 * (-1) ** j)
+        if j: piano(o, ac[1 + (j * 2) % 4] + 12, .055, .3 * (-1) ** j)
     q = tt(.14); por(t + .5, filtro(ruido(.14), [1100, 5200], "band") * np.exp(-q / .03), .16, 0, .35)
 q = tt(.5); por(E[0] + .2, filtro(ruido(.5), [4200, 9000], "band") * np.sin(np.pi * q / .5) * np.abs(np.sin(2 * np.pi * 7 * q)), .05, .2, .4); brilho(E[0] + .45, 100, .05)  # ouro sendo polido
 encaixe(E[1] + .33, .35); encaixe(E[1] + .55, .5)
@@ -71,7 +71,7 @@ for j in range(3): brilho(E[2] + .45 + j * .09, (88, 91, 95)[j], .075, (-.4, 0, 
 encaixe(E[3] + .5, .5); brilho(E[3] + .52, 88, .08); brilho(E[3] + .6, 95, .06)
 por(K - .32, varrido(.32, 500, 4000) * np.linspace(0, 1, len(tt(.32))) ** 2, .2); encaixe(K, .95); grave(K, 33, .7, .9)                     # a tampa fecha
 # --- final ---
-cama(F["t"], (41, 48, 57, 60), 1.5, .05); cama(F["t2"], (45, 52, 57, 64), DUR - F["t2"] + .3, .055)
+cama(F["t"], (41, 48, 57, 60), F["t2"] - F["t"] + .05, .05); cama(F["t2"], (45, 52, 57, 64), DUR - F["t2"] + .3, .055)
 grave(F["t"], 29, .5, 1.2); rabisco(F["t"] + .35, .32, .09)
 for j, n in enumerate((53, 60, 64, 69)): piano(F["t"] + .75 + j * .015, n, .15, -.3 + .2 * j)
 rabisco(F["t2"], .4, .09); grave(F["t2"] + .5, 33, .75, 1.9); brilho(F["t2"] + .5, 93, .07)

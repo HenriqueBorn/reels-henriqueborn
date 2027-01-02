@@ -79,13 +79,16 @@ def foto(k, arq, tam, cor=False, ext="EXTEND"):
 def papel_material():
     """Folha pautada: fibras, leve ondulação e pauta impressa com falhas de tinta."""
     k = No("papel"); return k.usa(Base_Color=foto(k, "papel_cor.png", (20, 32), True), Roughness=.85, Specular_IOR_Level=.25, Normal=k.relevo(foto(k, "papel_alt.png", (20, 32)), .55, .012, k.relevo(k.ruido(.16, 1), .5, .35))).m
+FUNDO = os.environ.get("FUNDO", "vinho")
 def couro_material():
-    k = No("couro"); return k.usa(Base_Color=(.0085, .0078, .0076), Roughness=foto(k, "couro_rug.png", (24, 24), ext="MIRROR"), IOR=1.45, Normal=k.relevo(foto(k, "couro_alt.png", (24, 24), ext="MIRROR"), .8, .03, k.relevo(k.ruido(.35, 1), .3, .25))).m
+    """Mesa da Montblanc: superfície lisa e clara o bastante para a caneta preta saltar."""
+    k = No("mesa"); cor = {"pedra": (.50, .43, .34), "vinho": (.17, .014, .022), "conhaque": (.30, .115, .04)}[FUNDO]; n = k.faixa(k.ruido(.22, 6, .6, None, .6), .3, .7, 0, 1); mx = k.novo("ShaderNodeMix", data_type="RGBA"); k.liga(n, mx.inputs[0]); mx.inputs[6].default_value = (*[c * .93 for c in cor], 1); mx.inputs[7].default_value = (*[c * 1.06 for c in cor], 1)
+    return k.usa(Base_Color=mx.outputs[2], Roughness=.55, IOR=1.45, Specular_IOR_Level=.3, Normal=k.relevo(k.ruido(28, 4, .7), .12, .006)).m
 
-OURO = (.96, .62, .235); AZ = (.003, .026, .40)
-MAT = dict(azul=lambda: plastico("azul", AZ, .24, .25), tinta=lambda: liso("tinta", (.006, .03, .42), .2), cristal=lambda: vidro("cristal", (.955, .975, .985), 1.50, .03, .0), tubo=lambda: vidro("tubo", (.90, .93, .95), 1.42, .10, .0),
-           leite=lambda: plastico("leite", (.78, .80, .80), .32, .6, .15), latao=lambda: metal("latao", (.83, .60, .27), .22), aco=lambda: metal("aco", (.62, .63, .65), .06), furo=lambda: liso("furo", (.002, .008, .05), .5),
-           resina=resina, ouro=lambda: metal("ouro", OURO, .12), anel=lambda: metal("anel", OURO, .13, imagem_texto("MONTBLANC  —  MEISTERSTÜCK|MONTBLANC  —  MEISTERSTÜCK")), rodio=lambda: metal("rodio", (.80, .79, .78), .13), fosco=lambda: plastico("fosco", (.008, .008, .009), .38), marfim=lambda: plastico("marfim", (.84, .82, .76), .12, .3, .05), preto=lambda: liso("preto", (.002, .002, .002), .6))
+OURO = (.96, .62, .235); AZ = (.003, .024, .30)
+MAT = dict(azul=lambda: plastico("azul", AZ, .24, .25), tinta=lambda: liso("tinta", (.003, .006, .035), .2), cristal=lambda: vidro("cristal", (.955, .975, .985), 1.50, .03, .0), tubo=lambda: vidro("tubo", (.90, .93, .95), 1.42, .10, .0),
+           leite=lambda: vidro("leite", (.90, .92, .93), 1.45, .16, .12), latao=lambda: metal("latao", (.83, .60, .27), .22), aco=lambda: metal("aco", (.62, .63, .65), .06), furo=lambda: liso("furo", (.002, .008, .05), .5),
+           resina=resina, ouro=lambda: metal("ouro", OURO, .12), anel=lambda: metal("anel", OURO, .13, imagem_texto("MONTBLANC  —  MEISTERSTÜCK|MONTBLANC  —  MEISTERSTÜCK")), rodio=lambda: metal("rodio", (.80, .79, .78), .13), fosco=lambda: plastico("fosco", (.008, .008, .009), .38), marfim=lambda: plastico("marfim", (.84, .82, .76), .12, .3, .05), janela=lambda: liso("janela", (.10, .10, .11), .12), preto=lambda: liso("preto", (.002, .002, .002), .6))
 feitos = {}
 def mat(n):
     if n not in feitos: feitos[n] = MAT[n]()

@@ -6,7 +6,8 @@ set -euo pipefail
 cd "$(dirname "$0")"; t=trabalho/caneta; saida=${1:-saida/caneta_bic_montblanc.mp4}; PY=${BLENDER_PY:-python3}; mkdir -p $t/texturas public/caneta saida
 npx esbuild src/exportar-caneta.tsx --bundle --platform=node --format=cjs --jsx=automatic --outfile=$t/exportar.cjs --log-level=error; node $t/exportar.cjs
 [ -f $t/texturas/papel_cor.png ] || python3 blender/texturas.py $t/texturas
-for m in papel noite; do "$PY" -W ignore blender/caneta.py $m public/caneta/$m 0 503 "${AMOSTRAS:-32}" "${ESCALA:-67}"; done
+n=$(python3 -c 'import json; c=json.load(open("config/caneta.json")); print(round(c["duracao"]*c["fps"])-1)')
+for m in papel noite; do "$PY" -W ignore blender/caneta.py $m public/caneta/$m 0 $n "${AMOSTRAS:-32}" "${ESCALA:-67}"; done
 rm -rf $t/pacote $t/quadros $t/quadros_b; mkdir -p $t/quadros $t/quadros_b
 npx remotion bundle --out-dir $t/pacote --log=error >/dev/null
 # dois renders com divisão diferente entre abas: o teste compara os dois
