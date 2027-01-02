@@ -1,0 +1,39 @@
+{
+  "_uso": "Valores: use {\"de\":0,\"ate\":100} para um contador comum ou {\"dado\":\"toques\"} para dado real do rastreamento. Dados: toques, distancia, velocidade, quadro, progresso, x, y, rotacao, escala.",
+  "cores": { "azul": "#3aa8ff", "branco": "#e9f6ff", "amarelo": "#ffc93c", "vidro": "#0a2038" },
+  "tempo": { "entrada_inicio": 0.45, "entrada_duracao": 0.6, "saida_inicio": 9.2, "saida_duracao": 0.42, "transicao": 0.4 },
+  "painel": {
+    "largura": 520, "altura": 650, "centro_x": 376, "centro_y": 545,
+    "giro_y": 20, "giro_x": -4,
+    "acompanhamento": 0.75, "limite_x": 52, "limite_y": 90
+  },
+  "digitacao": { "ativo": true, "texto": "MATHEUS LEIVAS", "tamanho": 88 },
+  "teclado": { "ativo": true, "centro_x": 555, "largura": 560, "profundidade": 236, "inclinacao": 46, "colunas": 11, "linhas": 4, "inicio": 0.65 },
+  "projetor": { "deslocamento_x": -136, "deslocamento_y": 0 },
+  "particulas": 70,
+  "luz": {
+    "holograma": 1.0, "brilho": 0.85, "vidro": 0.62, "parede": 0.5, "mao": 1.0, "contorno_mao": 0.45,
+    "teclado": 1.0, "reflexo_mesa": 1.0, "dispersao": 1.6, "grao": 1.0
+  },
+  "obturador": 0.5,
+  "telas": [
+    {
+      "inicio": 0.95, "etiqueta": "01  TOQUES",
+      "numero": { "dado": "toques", "casas": 0, "digitos": 2 }, "legenda": "toques na mesa",
+      "grafico": { "tipo": "linha", "dado": "velocidade", "titulo": "VELOCIDADE DA MÃO" },
+      "rodape": [ { "rotulo": "X", "valor": { "dado": "x" } }, { "rotulo": "Y", "valor": { "dado": "y" } } ]
+    },
+    {
+      "inicio": 3.45, "etiqueta": "02  RITMO",
+      "numero": { "dado": "distancia", "casas": 0 }, "legenda": "pixels percorridos",
+      "grafico": { "tipo": "barras3d", "dado": "velocidade", "quantidade": 8, "titulo": "MOVIMENTO POR SEGUNDO" },
+      "rodape": [ { "rotulo": "GIRO", "valor": { "dado": "rotacao", "casas": 1, "sufixo": "°" } }, { "rotulo": "TOQUES", "valor": { "dado": "toques" } } ]
+    },
+    {
+      "inicio": 6.05, "etiqueta": "03  TRAJETÓRIA",
+      "numero": { "dado": "progresso", "casas": 0, "sufixo": "%" }, "legenda": "do vídeo analisado",
+      "grafico": { "tipo": "trajetoria3d", "titulo": "CAMINHO DA MÃO EM 3D" },
+      "rodape": [ { "rotulo": "QUADRO", "valor": { "dado": "quadro" } }, { "rotulo": "TOQUES", "valor": { "dado": "toques" } } ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "_uso": "Cada item fixa a âncora em um quadro (1 = primeiro). x/y em pixels de 1080x1920; escala e rotacao (graus) são opcionais. A diferença é distribuída suavemente pelos 'raio' quadros vizinhos.",
+  "correcoes": []
+}

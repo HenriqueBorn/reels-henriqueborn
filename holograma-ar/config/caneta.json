@@ -1,0 +1,25 @@
+{
+  "_uso": "Instantes em segundos. 'pecas' é a desmontagem da Bic; 'etapas' é a remontagem da Montblanc.",
+  "fps": 30, "duracao": 16.8, "obturador": 0.35,
+  "abertura": [{ "t": 0.1, "texto": "Uma Bic escreve." }, { "t": 0.75, "texto": "Uma Montblanc também." }],
+  "tituloBic": [{ "t": 1.75, "ate": 4.3, "texto": "Então, o que muda?" }, { "t": 4.4, "ate": 99, "texto": "Aqui, cada peça existe pra funcionar." }],
+  "tituloMont": "Aqui, cada peça existe pra significar.",
+  "pecas": [
+    { "id": "tampa", "t": 2.0, "nome": "tampa", "nota": "protege", "nomeMont": "tampa" },
+    { "id": "tampinha", "t": 2.4, "nome": "tampinha", "nota": "fecha", "nomeMont": "topo" },
+    { "id": "ponta", "t": 2.8, "nome": "ponta", "nota": "de latão", "nomeMont": "pena" },
+    { "id": "esfera", "t": 3.2, "nome": "esfera", "nota": "1 mm, de metal", "nomeMont": "anéis" },
+    { "id": "carga", "t": 3.6, "nome": "carga", "nota": "tinta", "nomeMont": "êmbolo" },
+    { "id": "corpo", "t": 4.0, "nome": "corpo", "nota": "plástico", "nomeMont": "corpo" }
+  ],
+  "varredura": { "t": 5.6, "dur": 0.9 },
+  "etapas": [
+    { "t": 7.35, "palavra": "Ofício", "nota": "Pena de ouro 18K, feita à mão" },
+    { "t": 8.35, "palavra": "Matéria", "nota": "Resina preta, brilho de espelho" },
+    { "t": 9.35, "palavra": "Detalhe", "nota": "Três anéis que ninguém precisava" },
+    { "t": 10.35, "palavra": "Símbolo", "nota": "Reconhecida do outro lado da mesa" },
+    { "t": 11.35, "palavra": "História", "nota": "Meisterstück, desde 1924" }
+  ],
+  "clique": 11.85,
+  "final": { "t": 12.85, "bic": "Vende tinta.", "mont": "Vende presença.", "t2": 14.35, "bic2": "A função é a mesma.", "mont2": "O posicionamento, não." }
+}

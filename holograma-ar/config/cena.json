@@ -1,0 +1,12 @@
+{
+  "fps": 24,
+  "modo": "mao",
+  "_modo": "mao = âncora na lateral da mão | plano = objeto plano; informe quad_referencia (4 cantos: sup-esq, sup-dir, inf-dir, inf-esq) e quadro_referencia",
+  "quadro_referencia": 14,
+  "quad_referencia": [[640, 890], [900, 890], [900, 1040], [640, 1040]],
+  "linha_mesa_y": 1112,
+  "zona_toque_x": [330, 770],
+  "quadros_sem_mao": [[187, 208], [238, 242]],
+  "suavizacao": {"janela": 13, "ordem": 2, "peso_silhueta": 0.12},
+  "limiar_mascara": [16, 42]
+}
