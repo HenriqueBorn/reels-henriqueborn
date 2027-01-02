@@ -6,7 +6,7 @@ import configMundo from '../config/mundo.json';
 import configCiborgue from '../config/ciborgue.json';
 import {Ciborgue, PropsCiborgue} from './Ciborgue';
 import configCaneta from '../config/caneta.json';
-import {Caneta, PropsCaneta} from './Caneta';
+import {Caneta} from './Caneta';
 import {instantes} from './fisica';
 import {Mao3D, Mundo, PropsMundo} from './Mundo';
 
@@ -32,7 +32,5 @@ export const Raiz: React.FC = () => (<>
       return {props: {...props, pessoa, malha}, fps: pessoa.fps * props.amostras, durationInFrames: pessoa.total * props.amostras};
     }}
   />
-  <Composition id="Caneta" component={Caneta} width={1080} height={1920} fps={configCaneta.fps} durationInFrames={Math.round(configCaneta.duracao * configCaneta.fps)} defaultProps={{amostras: 1} as PropsCaneta}
-    calculateMetadata={({props}) => ({durationInFrames: Math.round(configCaneta.duracao * configCaneta.fps) * props.amostras})}
-  />
+  <Composition id="Caneta" component={Caneta} width={1080} height={1920} fps={configCaneta.fps} durationInFrames={Math.round(configCaneta.duracao * configCaneta.fps)} />
 </>);

@@ -1,5 +1,3 @@
-import {useThree} from '@react-three/fiber';
-import {useMemo} from 'react';
 import * as THREE from 'three';
 
 /** Unidade: 1 = 1 cm. Ponta para cima; a caneta montada e fechada vai de -7.3 a 7.3 no eixo Y. */
@@ -13,44 +11,9 @@ const torno = (p: [number, number][], n = 72) => new THREE.LatheGeometry(V(p), n
 /** Perfil suave que passa pelos pontos. */
 const suave = (p: [number, number][], n = 60) => new THREE.LatheGeometry(new THREE.CatmullRomCurve3(p.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'catmullrom', 0.35).getPoints(n).map((v) => new THREE.Vector2(Math.max(0.0001, v.x), v.y)), 96);
 
-/** Estúdio virtual: caixas de luz que aparecem como reflexos compridos. */
-const estudio = (claro: boolean, quente = false) => {
-  const s = new THREE.Scene(); s.background = new THREE.Color(claro ? 0.62 : 0.012, claro ? 0.65 : 0.012, claro ? 0.7 : 0.014);
-  const luz = (x: number, y: number, z: number, w: number, h: number, v: number, cor = '#ffffff') => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({color: new THREE.Color(cor).multiplyScalar(v), side: THREE.DoubleSide})); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
-  if (claro) { luz(-7, 3, 5, 5, 14, 5); luz(8, 0, 2, 2.5, 14, 4); luz(0, 10, 2, 12, 5, 4); luz(3, 0, 9, 1.2, 12, 0.02, '#223'); luz(-9, 0, -3, 2, 14, 0.02); }
-  else { luz(-7, 1, 4.5, 2.6, 16, 9); luz(8, 0, 1.5, 1.2, 16, 11, '#ffe9c8'); luz(3.2, 2, 9, 0.5, 12, 3); luz(0, 11, 3, 9, 3, 7); luz(0, -10, 3, 8, 2, 1.5, '#ffd9a0'); }
-  if (quente) { s.background = new THREE.Color(0.3, 0.25, 0.19); luz(0, 4, 10, 5, 7, 1.3, '#fff0d4'); luz(-4, -6, 7, 5, 6, 0.9, '#ffe2b0'); }
-  return s;
-};
-
-export const useMateriais = () => {
-  const {gl} = useThree();
-  return useMemo(() => {
-    const pm = new THREE.PMREMGenerator(gl), eC = pm.fromScene(estudio(true), 0.02).texture, eE = pm.fromScene(estudio(false), 0.012).texture, eO = pm.fromScene(estudio(false, true), 0.02).texture;
-    const P = (o: THREE.MeshPhysicalMaterialParameters) => new THREE.MeshPhysicalMaterial({side: THREE.DoubleSide, ...o});
-    const cristal = (cor: string, base: number, borda: number) => {
-      const m = P({color: cor, roughness: 0.06, metalness: 0, envMap: eC, envMapIntensity: 0.9, transparent: true, depthWrite: false, opacity: 1, flatShading: true});
-      m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float bq = pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 1.6); diffuseColor.a = clamp(mix(${base.toFixed(2)}, ${borda.toFixed(2)}, bq) + max(0.0, dot(totalEmissiveRadiance + reflectedLight.indirectSpecular + reflectedLight.directSpecular, vec3(0.33))) * 0.35, 0.0, 1.0);\n#include <opaque_fragment>`); };
-      return m;
-    };
-    return {
-      azul: P({color: '#0b3fb5', roughness: 0.3, envMap: eC, envMapIntensity: 0.85, clearcoat: 0.3, clearcoatRoughness: 0.25}),
-      tinta: P({color: '#0a1f7a', roughness: 0.4, envMap: eC, envMapIntensity: 0.6}),
-      cristal: cristal('#a9c3dc', 0.24, 0.95), tubo: cristal('#c6d6e6', 0.2, 0.75),
-      leite: P({color: '#e9eef2', roughness: 0.35, envMap: eC, envMapIntensity: 0.8}),
-      latao: P({color: '#c9973f', metalness: 1, roughness: 0.22, envMap: eC, envMapIntensity: 1}),
-      aco: P({color: '#c3c9d1', metalness: 1, roughness: 0.08, envMap: eC, envMapIntensity: 1}),
-      furo: new THREE.MeshBasicMaterial({color: '#071b52'}),
-      resina: P({color: '#050506', roughness: 0.045, envMap: eE, envMapIntensity: 1.15, clearcoat: 1, clearcoatRoughness: 0.02}),
-      ouro: P({color: '#f0b64c', metalness: 1, roughness: 0.15, envMap: eO, envMapIntensity: 1.35}),
-      rodio: P({color: '#e6e8ec', metalness: 1, roughness: 0.18, envMap: eO, envMapIntensity: 1.1}),
-      fosco: P({color: '#0c0c0e', roughness: 0.42, envMap: eE, envMapIntensity: 0.9}),
-      marfim: P({color: '#f7f4ec', roughness: 0.2, envMap: eE, envMapIntensity: 0.5, emissive: '#f7f4ec', emissiveIntensity: 0.42, clearcoat: 1}),
-      preto: new THREE.MeshBasicMaterial({color: '#050505', side: THREE.DoubleSide}),
-    };
-  }, [gl]);
-};
-export type Mats = ReturnType<typeof useMateriais>;
+type Nome = 'azul' | 'tinta' | 'cristal' | 'tubo' | 'leite' | 'latao' | 'aco' | 'furo' | 'resina' | 'ouro' | 'rodio' | 'fosco' | 'marfim' | 'preto';
+/** Os materiais de verdade ficam em blender/caneta.py; aqui só passa o nome de cada um. */
+export type Mats = Record<Nome, THREE.Material>;
 const M: React.FC<{g: THREE.BufferGeometry; m: THREE.Material; sombra?: boolean; p?: [number, number, number]; r?: [number, number, number]; s?: [number, number, number]; o?: number}> = ({g, m, sombra = true, p, r, s, o}) => <mesh geometry={g} material={m} castShadow={sombra} position={p} rotation={r} scale={s} renderOrder={o} />;
 
 // ---------- Bic ----------
@@ -62,7 +25,7 @@ const gBic = () => {
     clipe: new THREE.ExtrudeGeometry(clipe, {depth: 0.1, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3}), ponte: new THREE.BoxGeometry(0.28, 0.5, 0.42),
     tampinha: torno([[0.0001, -7.32], [0.3, -7.3], [0.36, -7.24], [0.37, -7.05], [0.25, -7.03], [0.24, -6.75], [0.0001, -6.75]]),
     adaptador: torno([[0.24, 5.0], [0.25, 5.55], [0.37, 5.57], [0.36, 5.75], [0.2, 6.35], [0.12, 6.38]]), nariz: torno([[0.13, 6.2], [0.135, 6.42], [0.1, 6.5], [0.095, 6.75], [0.05, 7.0], [0.036, 7.01]]),
-    esfera: new THREE.SphereGeometry(0.05, 48, 32), tubo: new THREE.CylinderGeometry(0.16, 0.16, 10.8, 40, 1, true), tinta: new THREE.CylinderGeometry(0.115, 0.115, 9.6, 32),
+    esfera: new THREE.SphereGeometry(0.05, 48, 32), tubo: torno([[0.13, -5.4], [0.16, -5.4], [0.16, 5.4], [0.13, 5.4], [0.13, -5.4]], 48), tinta: new THREE.CylinderGeometry(0.1285, 0.1285, 9.6, 48),
   };
 };
 // ---------- Montblanc ----------

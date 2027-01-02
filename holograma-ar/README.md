@@ -88,9 +88,9 @@ Texturas da Terra: Solar System Scope (CC BY 4.0), via exemplos do three.js.
 
 # Caneta: da Bic à Montblanc
 
-`./produzir_caneta.sh previa` ou `./produzir_caneta.sh final saida/caneta_bic_montblanc.mp4`. Não precisa de gravação: as canetas são modeladas em 3D por código.
+`./produzir_caneta.sh` gera `saida/caneta_bic_montblanc.mp4`. Não precisa de gravação: tudo é modelado por código e iluminado no Blender (Cycles).
 
-- `config/caneta.json`: todos os textos e os instantes de cada peça e etapa.
-- `src/canetas3d.tsx`: modelos das duas canetas e materiais. `src/Caneta.tsx`: câmera, montagem e letras.
-- `composicao/sonoplastia_caneta.py`: som sintetizado, sincronizado pelos mesmos instantes.
-- O final junta 4 subamostras por quadro em luz linear (borrão de movimento). Na nuvem leva cerca de 20 minutos.
+- `config/caneta.json`: todos os textos e os instantes de cada peça e etapa. Mudar só texto não exige renderizar de novo no Blender; mudar tempo exige apagar `public/caneta`.
+- `src/canetas3d.tsx`: formas das duas canetas. `src/movimento-caneta.ts`: trajetória das peças e da câmera.
+- `blender/caneta.py`: materiais, luz e câmera. `blender/texturas.py`: papel pautado e couro.
+- `src/Caneta.tsx`: junta as imagens com as letras. `composicao/sonoplastia_caneta.py`: som sintetizado nos mesmos instantes.

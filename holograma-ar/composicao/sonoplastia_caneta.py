@@ -42,6 +42,8 @@ def encaixe(t, g=.5):
 
 W, E, F, K = C["varredura"], [e["t"] for e in C["etapas"]], C["final"], C["clique"]; s8 = .25
 # --- papel: caneta rabiscando os títulos e peças estalando ---
+for i, t in enumerate(.02 + .6 * (1 - np.sqrt(1 - np.linspace(0, .96, 9)))):                                     # a Bic entra rolando: as seis faces batem no papel, cada vez mais devagar
+    q = tt(.06); por(t, filtro(ruido(.06), [500, 3800], "band") * np.exp(-q / .007) + .5 * tom(390, .06) * np.exp(-q / .012), .2 * (1 - i / 14), .5 - i * .06, .05)
 for a in C["abertura"]: rabisco(a["t"], .45)
 rabisco(C["tituloBic"][0]["t"], .4, .08); rabisco(C["tituloBic"][1]["t"], .4)
 for i, k in enumerate(C["pecas"]):
@@ -80,4 +82,4 @@ mix = (V["seco"] + .55 * np.stack([fftconvolve(V["eco"][:, c], sala[:, c])[:len(
 mix = np.tanh(mix / np.abs(mix).max() * 1.9); mix[-int(.35 * SR):] *= np.linspace(1, 0, int(.35 * SR))[:, None]
 wav = sys.argv[2] + ".wav"; wavfile.write(wav, SR, (mix / np.abs(mix).max() * .8 * 32767).astype(np.int16))
 med = subprocess.run(["ffmpeg", "-hide_banner", "-i", wav, "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr; lufs = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", med)[-1])
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", sys.argv[1], "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", f"volume={-14 - lufs:.2f}dB,aresample=192000,alimiter=limit=0.8:level=0:attack=2:release=60,aresample=48000", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", sys.argv[2]], check=True); os.remove(wav)
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", sys.argv[1], "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", f"volume={-14 - lufs:.2f}dB,aresample=192000,alimiter=limit=0.74:level=0:attack=2:release=60,aresample=48000", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", sys.argv[2]], check=True); os.remove(wav)
